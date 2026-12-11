@@ -1,0 +1,1076 @@
+<!doctype html>
+<html lang="it" class="locked">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111316">
+<meta name="description" content="Sei lezioni di statistica raccontate con i dati reali della Formula 1 2026: Monaco, Monza e Abu Dhabi. Grafici interattivi per chi non segue le corse.">
+<title>I numeri in pista · Statistica con la Formula 1 2026</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23111316'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23ff3b3b' stroke-width='3.5'/%3E%3C/svg%3E">
+<script>if(location.protocol!=='file:'){const l=document.createElement('link');l.rel='preload';l.as='font';l.type='font/woff2';l.href='fonts/archivo-latin.woff2';l.crossOrigin='anonymous';document.head.appendChild(l)}</script>
+<link rel="preload" as="image" href="poster.jpg">
+<style>
+@font-face{font-family:'Archivo';font-style:normal;font-display:swap;font-weight:100 900;font-stretch:62% 125%;src:url(fonts/archivo-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Archivo';font-style:normal;font-display:swap;font-weight:100 900;font-stretch:62% 125%;src:url(fonts/archivo-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{
+  color-scheme:dark;
+  --bg:#111316;--bg2:#171a1e;--bg3:#1e2227;--bg4:#262b31;
+  --line:rgba(232,238,242,.085);--line2:rgba(232,238,242,.17);
+  --ink:#f1f3f4;--mute:#a3abb1;--dim:#6f7981;
+  --S:#ff3b3b;--M:#ffd23f;--H:#eef0f2;--I:#3fcf5e;--W:#2f8bff;
+  --best:#b56dff;--f1:#e10600;
+  --font:'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --wrap:1240px;--hh:64px;--ease:cubic-bezier(.2,.75,.2,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--hh) + 12px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--font);font-stretch:100%;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+html.locked,html.locked body{overflow:hidden;height:100%}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--best);outline-offset:3px;border-radius:4px}
+.num{font-variant-numeric:tabular-nums}
+.skip{position:fixed;z-index:90;left:12px;top:-80px;padding:10px 14px;background:#fff;color:#000;border-radius:6px}
+.skip:focus{top:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- preloader: semaforo di partenza ---------- */
+.pre{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:
+  radial-gradient(ellipse 70% 55% at 50% 42%,rgba(225,6,0,.10),transparent 70%),
+  repeating-linear-gradient(45deg,rgba(255,255,255,.018) 0 2px,transparent 2px 6px),
+  repeating-linear-gradient(-45deg,rgba(0,0,0,.35) 0 2px,transparent 2px 6px),#0c0d0f;
+  transition:transform .8s var(--ease),opacity .8s ease;will-change:transform}
+.pre.out{transform:translateY(-100%);opacity:.4}
+.pre.gone{display:none}
+.pre-in{width:min(560px,88vw);text-align:center}
+.gantry{position:relative;display:flex;justify-content:center;gap:clamp(8px,2.4vw,16px);padding:16px clamp(10px,3vw,22px);background:linear-gradient(#202328,#15171a);border:1px solid #2c3036;border-radius:10px;box-shadow:0 30px 60px -20px #000}
+.gantry:before{content:'';position:absolute;left:12%;right:12%;top:-34px;height:34px;background:linear-gradient(90deg,transparent 0 8%,#2a2d32 8% 10%,transparent 10% 90%,#2a2d32 90% 92%,transparent 92%)}
+.pod{display:grid;gap:10px;padding:10px;background:#0a0b0c;border-radius:8px;box-shadow:inset 0 0 0 1px #24272b}
+.pod i{display:block;width:clamp(26px,6.6vw,44px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 38% 34%,#3a1414,#1a0909 60%);box-shadow:inset 0 -3px 6px rgba(0,0,0,.6);transition:background .08s,box-shadow .08s}
+.pod.on i{background:radial-gradient(circle at 38% 34%,#ffb3a6,#ff2a1a 32%,#b80d00 72%);box-shadow:0 0 18px 4px rgba(255,40,20,.55),0 0 60px 8px rgba(255,30,10,.25),inset 0 -3px 6px rgba(0,0,0,.3)}
+.pre-title{margin:34px 0 4px;font-weight:800;font-stretch:125%;font-size:clamp(22px,4vw,30px);letter-spacing:-.01em}
+.pre-status{margin:0;color:var(--mute);font-size:15px;display:flex;justify-content:center;gap:10px}
+.pre-status b{color:var(--ink);font-weight:600;min-width:3.2ch;text-align:left}
+.pre-bar{height:2px;margin:18px auto 0;width:min(320px,70vw);background:#24272b;border-radius:2px;overflow:hidden}
+.pre-bar span{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,var(--f1),#ff6a4d);transition:transform .25s linear}
+.pre-fact{margin:22px auto 0;max-width:40ch;color:var(--dim);font-size:14px;line-height:1.5}
+.pre.go .pre-status span{color:var(--ink)}
+
+/* ---------- header ---------- */
+.top{position:fixed;z-index:50;inset:0 0 auto;height:var(--hh);display:flex;align-items:center;gap:18px;padding:0 max(20px,calc((100vw - var(--wrap))/2));background:rgba(17,19,22,.92);border-bottom:1px solid var(--line);transform:translateY(-105%);transition:transform .5s var(--ease)}
+body.pit .top{transform:none}
+.brand{flex:none;text-decoration:none;font-weight:800;font-stretch:125%;font-size:20px;letter-spacing:.02em}
+.brand b{color:var(--f1);font-weight:900}
+.lessons{display:flex;gap:2px;margin-left:auto}
+.lessons a{display:flex;align-items:center;gap:7px;padding:8px 10px;text-decoration:none;color:var(--dim);font-size:13px;border-radius:999px;transition:color .2s,background .2s}
+.lessons a span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid var(--line2);font-size:12px;font-weight:600}
+.lessons a em{font-style:normal}
+.lessons a:hover,.lessons a[aria-current]{color:var(--ink)}
+.lessons a[aria-current] span{background:var(--ink);color:#111;border-color:var(--ink)}
+.prog{position:absolute;left:0;right:0;bottom:-1px;height:2px}
+.prog span{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:left;background:var(--best)}
+
+/* ---------- segmented controls ---------- */
+.seg{display:inline-flex;gap:3px;padding:3px;background:var(--bg3);border:1px solid var(--line);border-radius:999px}
+.seg button{border:0;background:transparent;padding:8px 14px;border-radius:999px;color:var(--mute);font-size:14px;font-weight:500;line-height:1.1;transition:background .2s,color .2s;white-space:nowrap}
+.seg button small{display:block;font-size:11px;color:var(--dim);font-weight:400;margin-top:2px}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#111}
+.seg button[aria-pressed="true"] small{color:#555}
+.top .seg button{padding:6px 12px;font-size:13px}
+.top .seg button small{display:none}
+
+/* ---------- hero ---------- */
+.hero{position:relative;height:100vh;height:100svh;overflow:hidden;background:#050607 url(poster.jpg) center/cover no-repeat;isolation:isolate;touch-action:none;cursor:grab}
+body.pit .hero{touch-action:pan-y;cursor:auto}
+.hero video,.hero canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero video{z-index:1}
+.hero canvas{z-index:2;pointer-events:none}
+.hero-shade{position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(180deg,rgba(5,6,8,.55),transparent 22%,transparent 55%,rgba(5,6,8,.88)),linear-gradient(90deg,rgba(5,6,8,.7),transparent 60%);opacity:.35;transition:opacity .8s}
+body.pit .hero-shade{opacity:1}
+.hero-ui{position:absolute;z-index:6;left:0;right:0;bottom:0;padding:0 max(20px,calc((100vw - var(--wrap))/2)) 26px}
+.scrub-hint{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:14px;color:#c9d0d4;font-size:14px;text-shadow:0 1px 10px #000;transition:opacity .4s}
+.scrub-hint p{margin:0;max-width:44ch}
+.skip-intro{border:1px solid rgba(255,255,255,.35);background:rgba(10,12,14,.55);padding:9px 16px;border-radius:999px;font-size:14px;transition:background .2s}
+.skip-intro:hover{background:rgba(255,255,255,.14)}
+.sectors{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.sector{position:relative;text-align:left;border:0;background:rgba(10,12,14,.6);padding:12px 12px 9px;color:#97a1a8;font-size:13px;border-radius:0 0 8px 8px;overflow:hidden}
+.sector:before{content:'';position:absolute;left:0;top:0;height:3px;width:100%;background:rgba(255,255,255,.16)}
+.sector:after{content:'';position:absolute;left:0;top:0;height:3px;width:100%;background:var(--M);transform:scaleX(var(--p,0));transform-origin:left}
+.sector.done:after{background:var(--best)}
+.sector b{display:block;color:var(--ink);font-weight:600;font-size:14px}
+body.pit .scrub-hint,body.pit .sectors{opacity:0;pointer-events:none;transition:opacity .4s}
+.hero-copy{position:absolute;z-index:7;left:0;right:0;bottom:0;padding:0 max(20px,calc((100vw - var(--wrap))/2)) clamp(28px,6vh,64px);opacity:0;pointer-events:none;transform:translateY(20px);transition:opacity .7s .15s,transform .9s .15s var(--ease)}
+body.pit .hero-copy{opacity:1;pointer-events:auto;transform:none}
+.hero h1{margin:0 0 18px;font-weight:900;font-size:clamp(48px,9.5vw,132px);line-height:.86;letter-spacing:-.02em;font-stretch:62.5%;transition:font-stretch 1.1s .2s var(--ease)}
+body.pit .hero h1{font-stretch:125%}
+.hero-lede{max-width:52ch;margin:0 0 26px;color:#d3d9dc;font-size:clamp(16px,1.6vw,19px);line-height:1.55}
+.hero-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px}
+.cta{display:inline-flex;align-items:center;gap:12px;padding:14px 22px;background:var(--f1);color:#fff;text-decoration:none;font-weight:600;border-radius:999px;transition:transform .2s,background .2s}
+.cta:hover{background:#ff2219;transform:translateY(-2px)}
+.cta svg{width:16px;height:16px}
+.grid-nav{display:grid;grid-template-columns:repeat(2,minmax(0,210px));gap:6px 10px;margin:0;padding:0;list-style:none}
+.grid-nav li:nth-child(even){transform:translateY(14px)}
+.grid-nav a{display:flex;gap:10px;align-items:center;padding:7px 10px;border-left:2px solid rgba(255,255,255,.3);background:rgba(10,12,14,.5);text-decoration:none;font-size:13px;color:#d7dde0;transition:border-color .2s,background .2s}
+.grid-nav a:hover{border-color:var(--M);background:rgba(10,12,14,.8)}
+.grid-nav b{font-weight:700;color:var(--ink);font-stretch:125%}
+
+/* ---------- sezioni ---------- */
+main>section{position:relative}
+.wrap{width:min(var(--wrap),100% - 40px);margin:0 auto}
+.primer{padding:clamp(70px,10vw,120px) 0 40px;border-top:1px solid var(--line)}
+.ch{padding:clamp(70px,9vw,120px) 0 clamp(40px,6vw,70px);border-top:1px solid var(--line)}
+.ch-tag{display:flex;align-items:center;gap:12px;margin:0 0 14px;color:var(--mute);font-size:15px}
+.ch-tag b{display:grid;place-items:center;min-width:34px;height:34px;padding:0 8px;border-radius:999px;background:var(--ink);color:#111;font-weight:800;font-stretch:125%}
+h2{margin:0 0 18px;font-weight:800;font-stretch:125%;font-size:clamp(34px,5.4vw,68px);line-height:.98;letter-spacing:-.025em;max-width:16ch}
+h3{margin:0 0 6px;font-weight:700;font-stretch:112%;font-size:clamp(20px,2.1vw,25px);line-height:1.15;letter-spacing:-.01em}
+.lede{max-width:62ch;margin:0;color:#c3cace;font-size:clamp(16px,1.5vw,18.5px)}
+.ch-intro{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:28px 48px;align-items:end;margin-bottom:34px}
+.f1note{margin:0;padding:16px 18px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);color:#b8c0c5;font-size:15px;line-height:1.55}
+.f1note b{display:block;margin-bottom:4px;color:var(--ink);font-weight:600}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,2.2vw,28px);margin-top:18px}
+.panel-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:14px 24px;margin-bottom:18px}
+.panel-head p{margin:0;color:var(--mute);font-size:15px;max-width:60ch}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.ctl-label{color:var(--mute);font-size:14px;margin-right:2px}
+.split{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,1fr);gap:clamp(16px,2.4vw,30px);align-items:start}
+.split.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.fig{margin:0;min-width:0}
+.fig svg{display:block;width:100%;height:auto;overflow:visible}
+.cap{margin:10px 0 0;color:var(--dim);font-size:13.5px;line-height:1.5}
+.card{background:var(--bg3);border-radius:14px;padding:16px 18px;min-width:0}
+.card+.card{margin-top:12px}
+.card h4{margin:0 0 8px;font-size:15px;font-weight:600;color:var(--mute)}
+.card p{margin:0;font-size:15.5px;line-height:1.55;color:#d0d6da}
+.card p+p{margin-top:8px}
+.big{font-weight:800;font-stretch:112%;font-size:clamp(26px,3vw,36px);line-height:1;letter-spacing:-.01em}
+.big small{font-size:.45em;font-weight:500;color:var(--mute);margin-left:4px;font-stretch:100%}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.stat{padding:10px 12px;border-radius:10px;background:var(--bg2)}
+.stats.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stats.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stat span{display:block;color:var(--dim);font-size:12.5px}
+.stat b{font-weight:700;font-size:20px;font-stretch:110%}
+.stat b small{font-size:12px;color:var(--mute);font-weight:500}
+.formula{font-variant-numeric:tabular-nums;color:#e3e7ea}
+.formula var{font-style:italic;font-family:Georgia,'Times New Roman',serif;font-size:1.04em}
+.tbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+.tbl th{font-weight:500;color:var(--dim);text-align:right;padding:7px 8px;border-bottom:1px solid var(--line2);font-size:13px;white-space:nowrap}
+.tbl td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl tfoot td{border-bottom:0;color:var(--ink);font-weight:600}
+.tbl tr.hl td{background:rgba(181,109,255,.12)}
+.tbl tr.zero td{color:var(--dim)}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+.note{margin-top:12px;color:var(--dim);font-size:13.5px}
+.empty{padding:28px;text-align:center;color:var(--mute);border:1px dashed var(--line2);border-radius:12px}
+
+/* svg */
+.ax text,.lbl{fill:var(--dim);font:500 12px var(--font);font-variant-numeric:tabular-nums}
+.ax line,.ax path{stroke:rgba(232,238,242,.13)}
+.ax .base{stroke:rgba(232,238,242,.35)}
+.t-ink{fill:var(--ink)}
+.t-mute{fill:var(--mute)}
+.anim{transition:x .55s var(--ease),y .55s var(--ease),width .55s var(--ease),height .55s var(--ease),cx .6s var(--ease),cy .6s var(--ease),r .3s,opacity .3s,fill .3s}
+.dot{fill:var(--ink);fill-opacity:.92;stroke:var(--bg2);stroke-width:2;transition:fill .25s}
+.dot-g{transition:transform .65s var(--ease),opacity .4s;cursor:default}
+.dot-t{fill:#111316;font-weight:700;font-family:var(--font);pointer-events:none;font-stretch:90%}
+.dot-g.hi .dot{fill:var(--best)}.dot-g.hi .dot-t{fill:#fff}
+.dot-g.lo{opacity:.25}
+.bar{fill:#c9d0d5;fill-opacity:.85}
+.bar.mode{fill:var(--best);fill-opacity:1}
+.bar.hi{fill-opacity:1}
+.hit{fill:transparent;cursor:pointer}
+.meanl{stroke:var(--best);stroke-width:2}
+.medl{stroke:var(--ink);stroke-width:1.6;stroke-dasharray:4 4}
+
+/* tyres */
+.tyres{display:flex;flex-wrap:wrap;gap:8px}
+.tyre{display:flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border-radius:999px;border:1px solid var(--line2);background:var(--bg3);text-align:left;transition:border-color .2s,background .2s,opacity .2s}
+.tyre svg{width:40px;height:40px;flex:none}
+.tyre .tread{transform-box:fill-box;transform-origin:center;transition:transform .7s var(--ease)}
+.tyre b{display:block;font-weight:600;font-size:14px;line-height:1.1}
+.tyre small{display:block;font-size:12px;color:var(--dim);line-height:1.2}
+.tyre[aria-pressed="true"]{border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,var(--bg3))}
+.tyre[aria-pressed="true"] .tread{transform:rotate(150deg);stroke:#555b62}
+.tyre[aria-pressed="false"]{opacity:.55}
+.tyre[aria-pressed="false"] .ring{stroke:#5a6168}
+.tyre.sm{padding:4px 10px 4px 4px;gap:7px}
+.tyre.sm svg{width:30px;height:30px}
+.tyre.sm small{display:none}
+
+/* ribbon */
+.rib .st{transition:opacity .35s}
+.rib .st.off{opacity:.1}
+.rib .rowlbl{fill:var(--mute);font:600 11.5px var(--font)}
+.rib .ret{fill:var(--dim);font:500 10.5px var(--font)}
+.chg{stroke:var(--bg2);stroke-width:2}
+
+/* percentile slots */
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:4px}
+.slot{position:relative;padding:6px 4px 5px;border-radius:8px;background:var(--bg2);text-align:center;font-variant-numeric:tabular-nums;transition:background .25s,transform .25s;border:1px solid transparent}
+.slot i{display:block;font-style:normal;font-size:11px;color:var(--dim)}
+.slot b{display:block;font-size:13px;font-weight:600}
+.slot em{display:block;font-style:normal;font-size:11px;color:var(--mute)}
+.slot.iqr{background:color-mix(in srgb,var(--best) 14%,var(--bg2))}
+.slot.pick{background:var(--best);color:#fff;transform:translateY(-3px)}
+.slot.pick i,.slot.pick em{color:#f2e8ff}
+.slot.q{border-color:rgba(255,255,255,.35)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--best) var(--fill,50%),var(--bg4) var(--fill,50%))}
+input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--best) var(--fill,50%),var(--bg4) var(--fill,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:var(--ink);border:4px solid var(--best)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--ink);border:4px solid var(--best)}
+.range-row{display:flex;align-items:center;gap:14px}
+.range-row output{min-width:4ch;font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}
+.stepper{display:inline-flex;align-items:center;gap:4px;padding:3px;background:var(--bg3);border:1px solid var(--line);border-radius:999px}
+.stepper button{width:34px;height:34px;border:0;border-radius:50%;background:transparent;font-size:18px;line-height:1}
+.stepper button:hover{background:var(--bg4)}
+.stepper button:disabled{opacity:.3;cursor:default}
+.stepper output{min-width:2.2ch;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.check{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--best)}
+
+/* strategie */
+.seqs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;max-height:260px;overflow:auto;padding-right:4px}
+.seq{display:inline-flex;gap:3px;padding:4px 6px;border-radius:8px;background:var(--bg2);border:1px solid transparent;align-items:center}
+.seq i{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;font:700 10.5px var(--font);font-style:normal;color:#111;background:var(--c)}
+.seq.bad{opacity:.3}
+.seq.real{border-color:var(--best)}
+.seq em{font-style:normal;font-size:12px;color:var(--best);font-weight:700;margin-left:3px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 9px 5px 7px;border-radius:7px;background:var(--bg2);font-size:13px;font-weight:600;transition:background .25s,opacity .25s,color .25s}
+.chip:before{content:'';width:3px;height:14px;border-radius:2px;background:var(--tc)}
+.chip.on{background:var(--ink);color:#111}
+.chip.off{opacity:.35}
+select{background:var(--bg3);border:1px solid var(--line2);border-radius:10px;padding:8px 10px}
+
+/* probabilità */
+.ugrid .cell{transition:fill .3s,fill-opacity .3s}
+.prob-tbl td.c,.prob-tbl th.c{text-align:center}
+.verdict{display:inline-block;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600;background:var(--bg2)}
+.verdict.no{background:rgba(255,59,59,.15);color:#ff9b9b}
+.verdict.yes{background:rgba(63,207,94,.15);color:#8fe7a2}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btn{border:1px solid var(--line2);background:var(--bg3);padding:9px 14px;border-radius:999px;font-size:14px;font-weight:500;transition:background .2s}
+.btn:hover{background:var(--bg4)}
+.btn.primary{background:var(--ink);color:#111;border-color:var(--ink)}
+
+/* primer */
+.primer-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:40px;align-items:start}
+.facts{margin:0;padding:0;list-style:none;display:grid;gap:14px}
+.facts li{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start;color:#c6cdd1}
+.facts li b{color:var(--ink);font-weight:600}
+.facts .ic{width:44px;height:44px;border-radius:12px;background:var(--bg3);display:grid;place-items:center;font-weight:800;font-stretch:125%}
+.board{border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.board-row{display:grid;grid-template-columns:1.3fr 1fr .8fr .8fr 1fr;gap:10px;padding:14px 18px;align-items:center;background:var(--bg2);border-top:1px solid var(--line);font-variant-numeric:tabular-nums;font-size:15px}
+.board-row:first-child{border-top:0;background:var(--bg3);color:var(--dim);font-size:13px}
+.board-row b{font-weight:700;font-stretch:112%;font-size:17px}
+.board-row small{display:block;color:var(--dim);font-size:12.5px}
+.tyre-legend{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:16px}
+.tyre-legend div{padding:12px;border-radius:12px;background:var(--bg2);font-size:13px;color:var(--mute);line-height:1.4}
+.tyre-legend svg{width:34px;height:34px;display:block;margin-bottom:8px}
+.tyre-legend b{display:block;color:var(--ink);font-size:14px}
+
+/* fonti */
+.sources{padding:80px 0 60px;border-top:1px solid var(--line);background:#0e1013}
+.src-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:40px}
+.src-copy{color:#aab2b8;font-size:15px;line-height:1.65}
+.src-copy p{margin:0 0 12px}
+.src-copy a{color:var(--ink);text-decoration-color:var(--best);text-underline-offset:3px}
+.dl{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.dl a{padding:9px 14px;border-radius:999px;border:1px solid var(--line2);text-decoration:none;font-size:14px}
+.dl a:hover{background:var(--bg3)}
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:22px max(20px,calc((100vw - var(--wrap))/2));color:var(--dim);font-size:13px;border-top:1px solid var(--line)}
+footer a{text-decoration:none;color:var(--mute)}
+
+#tip{position:fixed;z-index:70;left:0;top:0;pointer-events:none;padding:8px 11px;border-radius:9px;background:#f1f3f4;color:#111;font-size:13px;line-height:1.35;max-width:260px;box-shadow:0 10px 30px -8px rgba(0,0,0,.6);opacity:0;transition:opacity .12s}
+#tip.on{opacity:1}
+#tip b{font-weight:700}
+
+/* responsive */
+@media (max-width:1080px){.lessons a em{display:none}}
+@media (max-width:900px){
+  .split,.split.even,.ch-intro,.primer-grid,.src-grid{grid-template-columns:1fr}
+  .top .seg{display:none}
+  .board-row{grid-template-columns:1.2fr 1fr .7fr .9fr;}
+  .board-row>:nth-child(4){display:none}
+  .tyre-legend{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  :root{--hh:56px}
+  body{font-size:16px}
+  .top{gap:10px;padding:0 14px}
+  .brand{font-size:17px}
+  .lessons a{padding:6px 3px}
+  .wrap{width:calc(100% - 28px)}
+  .hero-ui{padding:0 14px 16px}
+  .scrub-hint{font-size:13px;flex-direction:column;align-items:flex-start;gap:10px}
+  .sector{padding:9px 7px 7px;font-size:11px}
+  .sector b{font-size:12px}
+  .hero-copy{padding:0 18px 30px}
+  .grid-nav{grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+  .grid-nav li:nth-child(even){transform:translateY(10px)}
+  .grid-nav a{font-size:12px;padding:6px 8px}
+  .seg{flex-wrap:wrap;border-radius:16px}
+  .seg button{padding:7px 11px;font-size:13.5px}
+  .panel{border-radius:16px;padding:14px}
+  .tyre{padding:5px 11px 5px 5px}
+  .tyre svg{width:32px;height:32px}
+  .tyre small{display:none}
+  .board-row{grid-template-columns:1.3fr 1fr .9fr;padding:12px 14px}
+  .board-row>:nth-child(3){display:none}
+  .tyre-legend{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tbl{font-size:13px}
+  .tbl th,.tbl td{padding:6px 5px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*:before,*:after{transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#prima">Salta all'analisi</a>
+
+<div class="pre" id="pre" role="status" aria-live="polite">
+  <div class="pre-in">
+    <div class="gantry" aria-hidden="true">
+      <div class="pod"><i></i><i></i></div><div class="pod"><i></i><i></i></div><div class="pod"><i></i><i></i></div><div class="pod"><i></i><i></i></div><div class="pod"><i></i><i></i></div>
+    </div>
+    <p class="pre-title">I numeri in pista</p>
+    <p class="pre-status"><span id="preMsg">Accendo il semaforo</span><b id="prePct" class="num">0%</b></p>
+    <div class="pre-bar"><span id="preBar"></span></div>
+    <p class="pre-fact">In Formula 1 non si parte con il verde: si parte quando le cinque luci rosse si spengono.</p>
+  </div>
+</div>
+
+<header class="top" id="top">
+  <a class="brand" href="#inizio" aria-label="F1 Data, torna all'inizio"><b>F1</b>/DATA</a>
+  <div class="seg track-seg" role="group" aria-label="Scegli la pista"></div>
+  <nav class="lessons" aria-label="Lezioni">
+    <a href="#lezione-1" data-l="1"><span>1</span><em>Frequenze</em></a>
+    <a href="#lezione-2" data-l="2"><span>2</span><em>Media e grafici</em></a>
+    <a href="#lezione-3" data-l="3"><span>3</span><em>Variabilità</em></a>
+    <a href="#lezione-4" data-l="4"><span>4</span><em>Boxplot</em></a>
+    <a href="#lezione-5" data-l="5"><span>5</span><em>Combinatoria</em></a>
+    <a href="#lezione-6" data-l="6"><span>6</span><em>Probabilità</em></a>
+  </nav>
+  <div class="prog" aria-hidden="true"><span id="prog"></span></div>
+</header>
+
+<main>
+<section class="hero" id="inizio" aria-label="Introduzione">
+  <video id="vid" muted playsinline preload="auto" poster="poster.jpg" aria-hidden="true"></video>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div class="hero-shade"></div>
+  <div class="hero-ui">
+    <div class="scrub-hint"><p>Trascina, scorri o usa le frecce: porti tu la macchina fino ai box. Lì comincia l'analisi.</p><button class="skip-intro" id="skipIntro" type="button">Salta l'intro</button></div>
+    <div class="sectors" id="sectors">
+      <button class="sector" data-t="0" type="button"><b>Settore 1</b>Il logo</button>
+      <button class="sector" data-t="1.8" type="button"><b>Settore 2</b>In pista</button>
+      <button class="sector" data-t="4.8" type="button"><b>Settore 3</b>Pit lane</button>
+      <button class="sector" data-t="9.45" type="button"><b>Box</b>Si analizza</button>
+    </div>
+  </div>
+  <div class="hero-copy">
+    <h1>I numeri<br>in pista</h1>
+    <p class="hero-lede">Sei lezioni di statistica raccontate con la Formula 1 del 2026: tre gare vere, ventidue piloti, cinque tipi di gomme. Non serve seguire le corse: ogni grafico si spiega da solo e lo comandi tu.</p>
+    <div class="hero-row">
+      <a class="cta" href="#prima">Inizia dalle basi <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v11M3 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
+      <ol class="grid-nav" aria-label="Le sei lezioni">
+        <li><a href="#lezione-1"><b>1</b> Quanto vanno veloci</a></li>
+        <li><a href="#lezione-2"><b>2</b> Quante soste ai box</a></li>
+        <li><a href="#lezione-3"><b>3</b> Vicini o sparpagliati</a></li>
+        <li><a href="#lezione-4"><b>4</b> Chi parte davanti</a></li>
+        <li><a href="#lezione-5"><b>5</b> Strategie possibili</a></li>
+        <li><a href="#lezione-6"><b>6</b> La pole conviene?</a></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="primer" id="prima" aria-labelledby="t0">
+  <div class="wrap">
+    <div class="primer-grid">
+      <div>
+        <h2 id="t0">La Formula 1 in un minuto</h2>
+        <ul class="facts">
+          <li><span class="ic">22</span><span><b>Ventidue piloti, undici squadre.</b> Ogni gara è una popolazione piccola e completa: possiamo osservare tutti, nessuno escluso.</span></li>
+          <li><span class="ic">1°</span><span><b>Si parte in fila.</b> La qualifica del sabato decide la griglia di partenza: chi è stato più veloce parte primo, in pole position.</span></li>
+          <li><span class="ic">58</span><span><b>Una gara è fatta di giri.</b> Vince chi completa per primo tutti i giri previsti, circa 300 km. Ogni giro ha un tempo, e da lì ricaviamo la velocità.</span></li>
+          <li><span class="ic">2</span><span><b>Le gomme si consumano.</b> Per montarne di nuove il pilota entra ai box: è il pit stop. In una gara asciutta bisogna usare almeno due tipi di gomma diversi.</span></li>
+        </ul>
+      </div>
+      <div>
+        <div class="board" id="board" role="table" aria-label="Le tre gare analizzate"></div>
+        <div class="tyre-legend" id="tyreLegend"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LEZIONE 1 ================= -->
+<section class="ch" id="lezione-1" aria-labelledby="t1">
+  <div class="wrap">
+    <div class="ch-intro">
+      <div>
+        <p class="ch-tag"><b>1</b> Dati, frequenze e classi</p>
+        <h2 id="t1">Quanto vanno veloci?</h2>
+        <p class="lede">Per ogni pilota prendiamo il suo giro più veloce della gara e calcoliamo la velocità media su quel giro: lunghezza della pista diviso tempo. La velocità è un carattere quantitativo continuo, quindi per contarla bisogna raggrupparla in classi.</p>
+      </div>
+      <p class="f1note"><b>Per chi non segue la F1</b>Un giro è un passaggio completo sulla pista. Chi si è ritirato prima di chiudere il primo giro non ha un tempo: per questo in ogni pista i dati sono 21 e non 22.</p>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <div class="controls">
+          <div class="seg track-seg" role="group" aria-label="Scegli la pista"></div>
+          <span class="ctl-label">Numero di classi</span>
+          <div class="stepper"><button type="button" id="kMinus" aria-label="Meno classi">−</button><output id="kOut">5</output><button type="button" id="kPlus" aria-label="Più classi">+</button></div>
+        </div>
+      </div>
+      <div class="split">
+        <figure class="fig">
+          <h3>Ogni pallino è un pilota</h3>
+          <p class="cap" style="margin:0 0 6px">Passa sopra un pallino per sapere chi è. Le linee verticali sono i confini delle classi.</p>
+          <div id="c1dots"></div>
+          <div id="c1hist" style="margin-top:6px"></div>
+          <p class="cap">Istogramma: le classi sono attaccate perché la velocità è continua. Passa sopra una barra per evidenziare i suoi piloti.</p>
+        </figure>
+        <div>
+          <div class="card"><h4>Come si costruiscono le classi</h4><p class="formula" id="c1calc"></p><p class="note" id="c1hint"></p></div>
+          <div class="card"><h4>Tabella di frequenza</h4><div class="tbl-wrap"><table class="tbl" id="c1tab"></table></div></div>
+          <div class="card"><p id="c1read"></p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LEZIONE 2 ================= -->
+<section class="ch" id="lezione-2" aria-labelledby="t2">
+  <div class="wrap">
+    <div class="ch-intro">
+      <div>
+        <p class="ch-tag"><b>2</b> Grafici, moda, mediana e media</p>
+        <h2 id="t2">Quante volte cambiano le gomme?</h2>
+        <p class="lede">Scegli tu quali gomme guardare. Il primo grafico mostra la gara di tutti, giro per giro; poi contiamo i giri fatti con ogni gomma e quante volte ogni pilota ha montato un treno nuovo.</p>
+      </div>
+      <p class="f1note"><b>Per chi non segue la F1</b>Soft (rossa) è la più veloce ma si consuma presto; Medium (gialla) e Hard (bianca) sono più lente e durano di più. Intermedia (verde) e Wet (blu) servono con la pioggia: nelle tre gare non ha piovuto.</p>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <div class="controls"><div class="seg track-seg" role="group" aria-label="Scegli la pista"></div></div>
+        <div class="tyres" id="tyrePick" role="group" aria-label="Scegli le gomme"></div>
+      </div>
+      <figure class="fig">
+        <h3>La gara di ogni pilota, giro per giro</h3>
+        <div id="c2rib" class="rib"></div>
+        <p class="cap" id="c2ribcap"></p>
+      </figure>
+    </div>
+    <div class="split even">
+      <div class="panel">
+        <h3>Giri percorsi con ogni gomma</h3>
+        <p class="cap" style="margin:0 0 12px">Carattere qualitativo ordinabile: le gomme vanno dalla più morbida alla più dura, quindi la cumulata ha senso.</p>
+        <div id="c2bars"></div>
+        <div class="tbl-wrap" style="margin-top:12px"><table class="tbl" id="c2tab"></table></div>
+        <p class="note" id="c2note"></p>
+      </div>
+      <div class="panel">
+        <h3>Quante volte ha cambiato gomme ogni pilota</h3>
+        <p class="cap" style="margin:0 0 12px">Carattere quantitativo discreto: 0, 1, 2… e niente in mezzo. Per questo si disegnano bastoncini e non barre attaccate.</p>
+        <div id="c2sticks"></div>
+        <div class="tbl-wrap" style="margin-top:12px"><table class="tbl" id="c2stab"></table></div>
+        <div class="stats four" id="c2stats" style="margin-top:12px"></div>
+        <p class="note" id="c2read"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LEZIONE 3 ================= -->
+<section class="ch" id="lezione-3" aria-labelledby="t3">
+  <div class="wrap">
+    <div class="ch-intro">
+      <div>
+        <p class="ch-tag"><b>3</b> Percentili, quartili e variabilità</p>
+        <h2 id="t3">Sono tutti vicini o sparpagliati?</h2>
+        <p class="lede">La media dice dove sta il centro, non quanto i piloti sono lontani fra loro. Con il cursore cerchi un percentile nei dati ordinati; sotto confronti la dispersione delle tre piste.</p>
+      </div>
+      <p class="f1note"><b>Per chi non segue la F1</b>Se tutte le macchine fossero identiche, le velocità sarebbero quasi uguali. Le differenze vengono dalle squadre, dai piloti, dalle gomme e dal momento della gara.</p>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <div class="controls"><div class="seg track-seg" role="group" aria-label="Scegli la pista"></div></div>
+        <div style="flex:1 1 280px;max-width:440px">
+          <label class="ctl-label" for="pSlider">Percentile da cercare</label>
+          <div class="range-row"><input type="range" id="pSlider" min="5" max="95" step="5" value="25"><output id="pOut" class="num">25°</output></div>
+        </div>
+      </div>
+      <h3>Le velocità messe in fila, dalla più bassa alla più alta</h3>
+      <div class="slots" id="c3slots" style="margin-top:10px"></div>
+      <div class="split" style="margin-top:16px">
+        <div class="card"><h4>Il calcolo, con la regola delle slide</h4><p class="formula" id="c3calc"></p></div>
+        <div class="card"><h4>I tre quartili</h4><div class="stats two" id="c3q"></div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <div><h3>Le tre piste a confronto</h3><p>Cambia unità di misura: la deviazione standard cambia, il coefficiente di variazione no.</p></div>
+        <div class="seg" id="unitSeg" role="group" aria-label="Unità di misura"><button type="button" data-u="kmh" aria-pressed="true">km/h</button><button type="button" data-u="ms" aria-pressed="false">m/s</button><button type="button" data-u="mph" aria-pressed="false">mph</button></div>
+      </div>
+      <div class="tbl-wrap"><table class="tbl" id="c3tab"></table></div>
+      <p class="note" id="c3unit"></p>
+      <div class="card" style="margin-top:14px"><p id="c3read"></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LEZIONE 4 ================= -->
+<section class="ch" id="lezione-4" aria-labelledby="t4">
+  <div class="wrap">
+    <div class="ch-intro">
+      <div>
+        <p class="ch-tag"><b>4</b> Boxplot, valori anomali e correlazione</p>
+        <h2 id="t4">Chi parte davanti arriva davanti?</h2>
+        <p class="lede">Prima riassumiamo le velocità con cinque numeri e cerchiamo chi esce dal gruppo. Poi mettiamo insieme due caratteri dello stesso pilota: la posizione in partenza e quella all'arrivo.</p>
+      </div>
+      <p class="f1note"><b>Per chi non segue la F1</b>Partire davanti aiuta, perché sorpassare è difficile. Ma incidenti, soste ai box e bandiere rosse possono rimescolare tutto.</p>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <div class="controls"><div class="seg track-seg" role="group" aria-label="Scegli la pista"></div>
+          <label class="check"><input type="checkbox" id="boxDots" checked> Mostra i piloti</label>
+          <label class="check"><input type="checkbox" id="boxFence"> Mostra i limiti per gli anomali</label>
+        </div>
+      </div>
+      <div class="split">
+        <figure class="fig"><h3>Il boxplot delle velocità</h3><div id="c4box"></div><div id="c4all" style="margin-top:18px"></div><p class="cap">Sotto: le tre piste sulla stessa scala. Monaco è lenta, Monza velocissima.</p></figure>
+        <div><div class="card"><h4>I cinque numeri</h4><div class="stats" id="c4five"></div></div><div class="card"><p id="c4read"></p></div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <div><h3>Partenza e arrivo: un punto per pilota</h3><p>Le linee tratteggiate sono le due medie. I punti chiari danno un prodotto degli scarti positivo, quelli viola negativo.</p></div>
+        <div class="seg" id="scMode" role="group" aria-label="Dati da mostrare"><button type="button" data-m="track" aria-pressed="true">Pista scelta</button><button type="button" data-m="season" aria-pressed="false">Tutta la stagione</button></div>
+      </div>
+      <div class="split">
+        <figure class="fig"><div id="c4sc"></div><p class="cap" id="c4sccap"></p></figure>
+        <div><div class="card"><h4>Covarianza e correlazione</h4><p class="formula" id="c4cov"></p></div><div class="card"><div class="stats" id="c4r"></div></div><div class="card"><p id="c4scread"></p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LEZIONE 5 ================= -->
+<section class="ch" id="lezione-5" aria-labelledby="t5">
+  <div class="wrap">
+    <div class="ch-intro">
+      <div>
+        <p class="ch-tag"><b>5</b> Eventi e calcolo combinatorio</p>
+        <h2 id="t5">Quante strategie sono possibili?</h2>
+        <p class="lede">Una strategia è la sequenza di gomme che un pilota usa in gara. Scegli le gomme disponibili e il numero di stint: contiamo tutte le sequenze senza elencarle a mano, poi vediamo quali hanno usato davvero.</p>
+      </div>
+      <p class="f1note"><b>Per chi non segue la F1</b>Uno stint è un tratto di gara fatto con lo stesso treno di gomme. Due stint vogliono dire una sosta ai box, tre stint due soste.</p>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <div class="tyres" id="stratPick" role="group" aria-label="Gomme disponibili per la strategia"></div>
+        <div class="controls">
+          <span class="ctl-label">Stint</span>
+          <div class="stepper"><button type="button" id="sMinus" aria-label="Meno stint">−</button><output id="sOut">3</output><button type="button" id="sPlus" aria-label="Più stint">+</button></div>
+          <label class="check"><input type="checkbox" id="ruleChk" checked> Regola: almeno due gomme diverse</label>
+        </div>
+      </div>
+      <div class="split">
+        <div>
+          <div class="card"><h4>Il conto</h4><p class="formula" id="c5calc"></p></div>
+          <div class="card"><h4 id="c5listh">Tutte le sequenze</h4><div class="seqs" id="c5list"></div></div>
+        </div>
+        <div>
+          <div class="card"><h4>Cosa hanno fatto davvero</h4><div class="controls" style="margin-bottom:10px"><div class="seg track-seg" role="group" aria-label="Scegli la pista"></div></div><div id="c5real"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="split even">
+      <div class="panel">
+        <h3>Quanti podi diversi?</h3>
+        <p class="cap" style="margin:0 0 14px">Due domande prima di ogni formula: l'ordine conta? Si può ripetere?</p>
+        <div class="range-row"><label class="ctl-label" for="podN" style="min-width:7ch">Piloti</label><input type="range" id="podN" min="2" max="22" value="22"><output id="podNOut" class="num">22</output></div>
+        <div class="range-row"><label class="ctl-label" for="podK" style="min-width:7ch">Posti</label><input type="range" id="podK" min="1" max="6" value="3"><output id="podKOut" class="num">3</output></div>
+        <div class="controls" style="margin:10px 0 14px">
+          <label class="check"><input type="checkbox" id="podOrd" checked> L'ordine conta</label>
+          <label class="check"><input type="checkbox" id="podRep"> Si può ripetere</label>
+        </div>
+        <div class="card"><p class="formula" id="c5pod"></p></div>
+      </div>
+      <div class="panel">
+        <h3>Eventi: unione, intersezione, complemento</h3>
+        <p class="cap" style="margin:0 0 14px">Ogni pilota della pista scelta è un esito. A e B sono eventi: “ha montato quella gomma almeno una volta”.</p>
+        <div class="controls" style="margin-bottom:12px">
+          <label class="ctl-label">A <select id="evA"></select></label>
+          <label class="ctl-label">B <select id="evB"></select></label>
+        </div>
+        <div class="seg" id="evOps" role="group" aria-label="Operazione" style="margin-bottom:14px"></div>
+        <div class="chips" id="c5chips"></div>
+        <div class="card" style="margin-top:14px"><p class="formula" id="c5ev"></p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LEZIONE 6 ================= -->
+<section class="ch" id="lezione-6" aria-labelledby="t6">
+  <div class="wrap">
+    <div class="ch-intro">
+      <div>
+        <p class="ch-tag"><b>6</b> Probabilità, condizionata e indipendenza</p>
+        <h2 id="t6">Chi parte in pole vince davvero?</h2>
+        <p class="lede">Tutta la stagione 2026: 23 gare, 22 piloti, 506 partenze. Ogni quadratino è un pilota in una gara, messo nella colonna da cui è partito. Scegli la condizione e l'evento: la tabella a doppia entrata fa i conti.</p>
+      </div>
+      <p class="f1note"><b>Per chi non segue la F1</b>Pole position è il primo posto in griglia. Podio vuol dire arrivare nei primi tre; a punti vuol dire nei primi dieci.</p>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <div class="controls"><span class="ctl-label">Sapendo che parte</span><div class="seg" id="condSeg" role="group" aria-label="Condizione"></div></div>
+        <div class="controls"><span class="ctl-label">Probabilità che</span><div class="seg" id="evSeg" role="group" aria-label="Evento"></div></div>
+      </div>
+      <div class="split">
+        <figure class="fig"><div id="c6grid" class="ugrid"></div><p class="cap">Colonne: posizione di partenza, da 1 a 22. Righe: le gare in ordine di calendario. Pieno: l'evento si è verificato.</p></figure>
+        <div>
+          <div class="card"><h4>Tabella a doppia entrata</h4><div class="tbl-wrap"><table class="tbl prob-tbl" id="c6tab"></table></div></div>
+          <div class="card"><div class="stats two" id="c6p"></div></div>
+          <div class="card"><p id="c6read"></p></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <div><h3>Pesca un giro a caso</h3><p>Probabilità classica: giri con quella gomma diviso giri totali. Probabilità frequentista: peschi tante volte e guardi la frequenza relativa. Più peschi, più si avvicinano.</p></div>
+        <div class="controls"><div class="seg track-seg" role="group" aria-label="Scegli la pista"></div></div>
+      </div>
+      <div class="split">
+        <figure class="fig"><div id="c6sim"></div><p class="cap" id="c6last">Premi un pulsante per pescare.</p></figure>
+        <div>
+          <div class="card"><h4>Gomma da contare</h4><div class="tyres" id="simPick" role="radiogroup" aria-label="Gomma da contare"></div></div>
+          <div class="card"><div class="btns"><button class="btn primary" type="button" data-draw="1">Pesca 1</button><button class="btn" type="button" data-draw="10">+10</button><button class="btn" type="button" data-draw="100">+100</button><button class="btn" type="button" data-draw="1000">+1000</button><button class="btn" type="button" id="simReset">Ricomincia</button></div></div>
+          <div class="card"><div class="stats two" id="c6simstats"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sources" id="fonti" aria-labelledby="tf">
+  <div class="wrap src-grid">
+    <div><h2 id="tf">Da dove vengono i numeri</h2></div>
+    <div class="src-copy">
+      <p>Risultati, griglie di partenza, giri più veloci e soste ai box della stagione 2026 vengono da <a href="https://github.com/f1db/f1db" target="_blank" rel="noreferrer">F1DB</a>, un database aperto aggiornato al 9 dicembre 2026, dopo l'ultima gara di Abu Dhabi. Le gomme montate in ogni stint vengono da <a href="https://openf1.org/" target="_blank" rel="noreferrer">OpenF1</a> (sessioni di gara 11299 Monaco, 11361 Monza, 11436 Abu Dhabi). Nessuno dei due progetti è affiliato alla Formula 1. Quando le due fonti non coincidono, per le gomme vale OpenF1: per esempio ad Abu Dhabi OpenF1 registra la sosta di Lawson al primo giro, F1DB al ventiduesimo.</p>
+      <p><b>Velocità</b>: lunghezza della pista diviso il tempo del giro più veloce di ogni pilota, in km/h. <b>Cambio gomme</b>: ogni treno nuovo montato, ai box o durante una bandiera rossa; se dopo una bandiera rossa il pilota riparte con le stesse gomme non lo contiamo. <b>Griglia</b>: chi parte dalla pit lane è contato come ventiduesimo. <b>Percentili e quartili</b>: regola delle slide, <var>k</var> = <var>n</var>·<var>p</var>; se è intero si fa la media fra il <var>k</var>-esimo e il (<var>k</var>+1)-esimo dato, altrimenti si arrotonda per eccesso. <b>Varianza e covarianza</b>: campionarie, divise per <var>n</var> − 1. <b>Valori anomali</b>: fuori da <var>Q</var>₁ − 1,5·IQR e <var>Q</var>₃ + 1,5·IQR.</p>
+      <p>È un'analisi descrittiva per un corso di statistica: i confronti non separano l'effetto del pilota da quello della macchina, delle gomme o della gara.</p>
+      <div class="dl"><a href="data/piloti-3-piste-2026.csv" download>Piloti e velocità (CSV)</a><a href="data/stint-gomme-3-piste-2026.csv" download>Gomme per stint (CSV)</a><a href="data/stagione-2026-griglia-arrivo.csv" download>Stagione: griglia e arrivo (CSV)</a></div>
+    </div>
+  </div>
+</section>
+</main>
+<footer><span>F1/DATA · Statistica descrittiva e probabilità con la Formula 1 2026</span><a href="#inizio">Torna al semaforo ↑</a></footer>
+<div id="tip" role="tooltip"></div>
+
+<script>
+(()=>{'use strict';
+const D={"races":{"monaco":{"label":"Monaco","gp":"Formula 1 Louis Vuitton Grand Prix de Monaco 2026","date":"2026-06-07","laps":78,"km":3.337,"distance":260.286,"turns":19,"session":11299,"rows":[{"n":12,"pos":1,"status":null,"grid":1,"pitlane":false,"laps":78,"best":73.481,"bestLap":76,"kmh":163.49,"stints":[["M",1,36,0],["H",37,60,0],["S",61,65,4],["S",66,67,9],["S",68,78,4]],"changes":3},{"n":44,"pos":2,"status":null,"grid":3,"pitlane":false,"laps":78,"best":74.643,"bestLap":74,"kmh":160.94,"stints":[["M",1,27,0],["H",28,59,0],["S",60,60,4],["S",61,65,5],["S",66,67,10],["S",68,78,4]],"changes":3},{"n":6,"pos":3,"status":null,"grid":5,"pitlane":false,"laps":78,"best":75.669,"bestLap":77,"kmh":158.76,"stints":[["M",1,31,0],["H",32,59,0],["H",60,65,28],["H",66,67,34],["S",68,78,4]],"changes":2},{"n":81,"pos":4,"status":null,"grid":7,"pitlane":false,"laps":78,"best":75.816,"bestLap":76,"kmh":158.45,"stints":[["M",1,47,0],["H",48,58,0],["S",59,59,4],["S",60,65,5],["S",66,67,11],["S",68,78,4]],"changes":3},{"n":30,"pos":5,"status":null,"grid":10,"pitlane":false,"laps":78,"best":75.754,"bestLap":76,"kmh":158.58,"stints":[["M",1,43,0],["S",44,59,4],["S",60,65,20],["S",66,67,6],["S",68,78,6]],"changes":3},{"n":41,"pos":6,"status":null,"grid":15,"pitlane":false,"laps":78,"best":75.908,"bestLap":76,"kmh":158.26,"stints":[["M",1,58,0],["M",59,64,59],["M",65,66,65],["S",67,67,0],["S",68,78,0]],"changes":2},{"n":10,"pos":7,"status":null,"grid":9,"pitlane":false,"laps":78,"best":75.497,"bestLap":77,"kmh":159.12,"stints":[["M",1,44,0],["H",45,59,0],["H",60,65,15],["H",66,67,21],["S",68,78,4]],"changes":2},{"n":23,"pos":8,"status":null,"grid":11,"pitlane":false,"laps":78,"best":76.393,"bestLap":78,"kmh":157.26,"stints":[["M",1,42,0],["S",43,58,0],["S",59,64,16],["S",65,66,22],["S",67,67,6],["S",68,78,6]],"changes":2},{"n":31,"pos":9,"status":null,"grid":17,"pitlane":false,"laps":78,"best":76.914,"bestLap":77,"kmh":156.19,"stints":[["M",1,8,0],["H",9,58,0],["H",59,64,50],["H",65,66,56],["S",67,67,0],["S",68,78,1]],"changes":2},{"n":14,"pos":10,"status":null,"grid":21,"pitlane":false,"laps":78,"best":77.12,"bestLap":77,"kmh":155.77,"stints":[["M",1,2,0],["S",3,57,0],["S",58,58,0],["S",59,64,1],["S",65,66,7],["S",67,67,8],["S",68,78,8]],"changes":2},{"n":5,"pos":11,"status":null,"grid":null,"pitlane":true,"laps":78,"best":76.803,"bestLap":48,"kmh":156.42,"stints":[["S",1,0,0],["H",1,42,0],["M",43,57,0],["M",58,58,15],["S",59,64,0],["S",65,66,6],["S",67,67,0],["S",68,78,1]],"changes":4},{"n":63,"pos":12,"status":null,"grid":6,"pitlane":false,"laps":78,"best":75.773,"bestLap":57,"kmh":158.54,"stints":[["M",1,30,0],["H",31,59,0],["S",60,65,4],["S",66,67,10],["S",68,71,4],["S",72,78,8]],"changes":3},{"n":27,"pos":13,"status":null,"grid":13,"pitlane":false,"laps":78,"best":76.332,"bestLap":15,"kmh":157.38,"stints":[["M",1,11,0],["H",12,57,0],["H",58,58,46],["H",59,64,47],["H",65,66,53],["S",67,67,0],["S",68,78,1]],"changes":2},{"n":43,"pos":14,"status":null,"grid":14,"pitlane":false,"laps":78,"best":76.316,"bestLap":74,"kmh":157.41,"stints":[["M",1,34,0],["H",35,58,0],["H",59,64,24],["H",65,66,30],["S",67,67,0],["S",68,78,0]],"changes":3},{"n":11,"pos":15,"status":null,"grid":18,"pitlane":false,"laps":78,"best":76.891,"bestLap":78,"kmh":156.24,"stints":[["S",1,3,0],["M",4,8,0],["M",9,58,5],["S",59,64,0],["S",65,66,6],["S",67,67,6],["S",68,78,0]],"changes":4},{"n":55,"pos":16,"status":null,"grid":12,"pitlane":false,"laps":70,"best":78.022,"bestLap":52,"kmh":153.97,"stints":[["M",1,51,0],["S",52,58,0],["S",59,64,7],["S",65,66,13],["S",67,67,4],["S",68,70,4]],"changes":2},{"n":16,"pos":null,"status":"Accident","grid":4,"pitlane":false,"laps":64,"best":75.964,"bestLap":53,"kmh":158.14,"stints":[["M",1,34,0],["H",35,59,0],["S",60,60,4],["S",61,64,5]],"changes":2},{"n":18,"pos":null,"status":"Accident","grid":22,"pitlane":false,"laps":56,"best":78.845,"bestLap":37,"kmh":152.36,"stints":[["M",1,3,0],["S",4,56,0]],"changes":1},{"n":1,"pos":null,"status":"Battery","grid":8,"pitlane":false,"laps":43,"best":77.67,"bestLap":34,"kmh":154.67,"stints":[["M",1,43,0]],"changes":0},{"n":87,"pos":null,"status":"Brakes","grid":19,"pitlane":false,"laps":27,"best":78.475,"bestLap":23,"kmh":153.08,"stints":[["M",1,0,0],["H",1,27,0]],"changes":1},{"n":77,"pos":null,"status":"Brakes","grid":20,"pitlane":false,"laps":15,"best":80.494,"bestLap":8,"kmh":149.24,"stints":[["S",1,0,0],["M",1,15,0]],"changes":1},{"n":3,"pos":null,"status":"Engine","grid":2,"pitlane":false,"laps":0,"best":null,"bestLap":null,"kmh":null,"stints":[["M",1,1,0]],"changes":0}]},"monza":{"label":"Monza","gp":"Formula 1 Pirelli Gran Premio d'Italia 2026","date":"2026-09-06","laps":53,"km":5.793,"distance":306.72,"turns":11,"session":11361,"rows":[{"n":12,"pos":1,"status":null,"grid":19,"pitlane":false,"laps":53,"best":83.504,"bestLap":53,"kmh":249.75,"stints":[["H",1,3,0],["M",4,28,0],["M",29,53,0]],"changes":2},{"n":63,"pos":2,"status":null,"grid":2,"pitlane":false,"laps":53,"best":84.39,"bestLap":51,"kmh":247.12,"stints":[["M",1,3,0],["H",4,53,0]],"changes":1},{"n":3,"pos":3,"status":null,"grid":5,"pitlane":false,"laps":53,"best":84.242,"bestLap":37,"kmh":247.56,"stints":[["S",1,3,0],["M",4,28,0],["H",29,53,0]],"changes":2},{"n":1,"pos":4,"status":null,"grid":8,"pitlane":false,"laps":53,"best":84.864,"bestLap":48,"kmh":245.74,"stints":[["M",1,3,0],["H",4,53,0]],"changes":1},{"n":81,"pos":5,"status":null,"grid":6,"pitlane":false,"laps":53,"best":85.125,"bestLap":45,"kmh":244.99,"stints":[["M",1,3,0],["H",4,53,0]],"changes":1},{"n":44,"pos":6,"status":null,"grid":4,"pitlane":false,"laps":53,"best":85.3,"bestLap":23,"kmh":244.49,"stints":[["S",1,3,0],["M",4,53,0]],"changes":1},{"n":10,"pos":7,"status":null,"grid":1,"pitlane":false,"laps":53,"best":84.927,"bestLap":53,"kmh":245.56,"stints":[["M",1,3,0],["H",4,53,0]],"changes":1},{"n":41,"pos":8,"status":null,"grid":9,"pitlane":false,"laps":53,"best":86.028,"bestLap":47,"kmh":242.42,"stints":[["M",1,3,0],["H",4,53,0]],"changes":1},{"n":43,"pos":9,"status":null,"grid":7,"pitlane":false,"laps":53,"best":84.933,"bestLap":53,"kmh":245.54,"stints":[["M",1,3,0],["H",4,53,0]],"changes":1},{"n":22,"pos":10,"status":null,"grid":15,"pitlane":false,"laps":53,"best":86.32,"bestLap":42,"kmh":241.6,"stints":[["H",1,3,0],["M",4,53,0]],"changes":1},{"n":5,"pos":11,"status":null,"grid":10,"pitlane":false,"laps":53,"best":86.188,"bestLap":31,"kmh":241.97,"stints":[["S",1,3,0],["M",4,53,0]],"changes":1},{"n":27,"pos":12,"status":null,"grid":12,"pitlane":false,"laps":53,"best":84.364,"bestLap":53,"kmh":247.2,"stints":[["M",1,3,0],["H",4,27,0],["M",28,53,3]],"changes":2},{"n":55,"pos":13,"status":null,"grid":13,"pitlane":false,"laps":53,"best":85.683,"bestLap":46,"kmh":243.39,"stints":[["S",1,3,0],["H",4,27,0],["M",28,53,0]],"changes":2},{"n":30,"pos":14,"status":null,"grid":null,"pitlane":true,"laps":53,"best":85.578,"bestLap":53,"kmh":243.69,"stints":[["M",1,3,0],["H",4,12,0],["M",13,53,3]],"changes":2},{"n":87,"pos":15,"status":null,"grid":11,"pitlane":false,"laps":53,"best":86.356,"bestLap":31,"kmh":241.5,"stints":[["S",1,3,0],["H",4,53,0]],"changes":1},{"n":31,"pos":16,"status":null,"grid":14,"pitlane":false,"laps":52,"best":85.711,"bestLap":53,"kmh":243.32,"stints":[["S",1,3,0],["H",4,27,0],["M",28,52,0]],"changes":2},{"n":23,"pos":17,"status":null,"grid":20,"pitlane":false,"laps":52,"best":85.341,"bestLap":53,"kmh":244.37,"stints":[["M",1,3,0],["H",4,46,0],["S",47,52,0]],"changes":2},{"n":11,"pos":18,"status":null,"grid":17,"pitlane":false,"laps":52,"best":86.914,"bestLap":52,"kmh":239.95,"stints":[["S",1,3,0],["S",4,27,0],["M",28,52,0]],"changes":2},{"n":77,"pos":19,"status":null,"grid":16,"pitlane":false,"laps":51,"best":87.325,"bestLap":53,"kmh":238.82,"stints":[["S",1,3,0],["M",4,27,0],["S",28,51,0]],"changes":2},{"n":18,"pos":null,"status":"Hydraulics","grid":18,"pitlane":false,"laps":26,"best":88.415,"bestLap":11,"kmh":235.87,"stints":[["S",1,3,0],["H",4,26,0]],"changes":1},{"n":14,"pos":null,"status":"Mechanical","grid":null,"pitlane":true,"laps":23,"best":87.961,"bestLap":8,"kmh":237.09,"stints":[["H",1,3,0],["S",4,23,0]],"changes":1},{"n":16,"pos":null,"status":"Accident","grid":3,"pitlane":false,"laps":1,"best":null,"bestLap":null,"kmh":null,"stints":[["S",1,1,0]],"changes":0}]},"abudhabi":{"label":"Abu Dhabi","gp":"Formula 1 Etihad Airways Abu Dhabi Grand Prix 2026","date":"2026-12-06","laps":58,"km":5.281,"distance":306.183,"turns":16,"session":11436,"rows":[{"n":3,"pos":1,"status":null,"grid":4,"pitlane":false,"laps":58,"best":87.335,"bestLap":36,"kmh":217.69,"stints":[["S",1,14,3],["M",15,34,0],["S",35,58,0]],"changes":2},{"n":81,"pos":2,"status":null,"grid":5,"pitlane":false,"laps":58,"best":88.07,"bestLap":37,"kmh":215.87,"stints":[["S",1,34,2],["M",35,58,0]],"changes":1},{"n":12,"pos":3,"status":null,"grid":2,"pitlane":false,"laps":58,"best":88.226,"bestLap":46,"kmh":215.49,"stints":[["S",1,15,3],["M",16,31,0],["S",32,58,3]],"changes":2},{"n":63,"pos":4,"status":null,"grid":3,"pitlane":false,"laps":58,"best":87.85,"bestLap":40,"kmh":216.41,"stints":[["S",1,19,3],["M",20,32,0],["S",33,58,3]],"changes":2},{"n":1,"pos":5,"status":null,"grid":7,"pitlane":false,"laps":58,"best":87.949,"bestLap":33,"kmh":216.17,"stints":[["S",1,31,3],["M",32,58,0]],"changes":1},{"n":44,"pos":6,"status":null,"grid":6,"pitlane":false,"laps":58,"best":87.508,"bestLap":44,"kmh":217.26,"stints":[["S",1,16,0],["M",17,36,0],["S",37,58,3]],"changes":2},{"n":16,"pos":7,"status":null,"grid":8,"pitlane":false,"laps":58,"best":87.97,"bestLap":45,"kmh":216.11,"stints":[["S",1,21,0],["M",22,38,0],["S",39,58,3]],"changes":2},{"n":6,"pos":8,"status":null,"grid":1,"pitlane":false,"laps":58,"best":88.109,"bestLap":40,"kmh":215.77,"stints":[["S",1,15,0],["M",16,35,0],["S",36,58,3]],"changes":2},{"n":10,"pos":9,"status":null,"grid":11,"pitlane":false,"laps":58,"best":90.027,"bestLap":18,"kmh":211.18,"stints":[["S",1,16,0],["M",17,58,0]],"changes":1},{"n":87,"pos":10,"status":null,"grid":14,"pitlane":false,"laps":58,"best":88.953,"bestLap":47,"kmh":213.73,"stints":[["S",1,21,0],["M",22,38,0],["S",39,58,0]],"changes":2},{"n":43,"pos":11,"status":null,"grid":13,"pitlane":false,"laps":58,"best":88.587,"bestLap":39,"kmh":214.61,"stints":[["M",1,14,0],["H",15,34,0],["S",35,58,0]],"changes":2},{"n":27,"pos":12,"status":null,"grid":12,"pitlane":false,"laps":58,"best":88.816,"bestLap":43,"kmh":214.06,"stints":[["S",1,20,0],["M",21,38,0],["S",39,58,3]],"changes":2},{"n":30,"pos":13,"status":null,"grid":10,"pitlane":false,"laps":58,"best":89.659,"bestLap":24,"kmh":212.04,"stints":[["S",1,1,0],["M",2,58,0]],"changes":1},{"n":55,"pos":14,"status":null,"grid":15,"pitlane":false,"laps":57,"best":89.357,"bestLap":49,"kmh":212.76,"stints":[["S",1,18,0],["M",19,34,0],["S",35,57,0]],"changes":2},{"n":51,"pos":15,"status":null,"grid":18,"pitlane":false,"laps":57,"best":88.799,"bestLap":46,"kmh":214.1,"stints":[["S",1,24,0],["M",25,41,0],["S",42,57,0]],"changes":2},{"n":14,"pos":16,"status":null,"grid":19,"pitlane":false,"laps":57,"best":89.172,"bestLap":39,"kmh":213.2,"stints":[["S",1,15,0],["M",16,37,0],["S",38,57,0]],"changes":2},{"n":23,"pos":17,"status":null,"grid":17,"pitlane":false,"laps":57,"best":88.532,"bestLap":46,"kmh":214.74,"stints":[["M",1,15,0],["S",16,42,0],["S",43,57,0]],"changes":2},{"n":18,"pos":18,"status":null,"grid":20,"pitlane":false,"laps":57,"best":89.479,"bestLap":42,"kmh":212.47,"stints":[["S",1,23,0],["M",24,36,0],["S",37,57,0]],"changes":2},{"n":11,"pos":19,"status":null,"grid":22,"pitlane":false,"laps":56,"best":90.157,"bestLap":40,"kmh":210.87,"stints":[["M",1,16,0],["S",17,37,0],["S",38,56,0]],"changes":2},{"n":5,"pos":null,"status":"Hydraulics","grid":16,"pitlane":false,"laps":36,"best":89.754,"bestLap":35,"kmh":211.82,"stints":[["S",1,15,0],["M",16,30,0],["S",31,36,0]],"changes":2},{"n":77,"pos":null,"status":"Hydraulics","grid":21,"pitlane":false,"laps":23,"best":91.568,"bestLap":4,"kmh":207.62,"stints":[["M",1,23,0]],"changes":0},{"n":41,"pos":null,"status":"Collision","grid":9,"pitlane":false,"laps":0,"best":null,"bestLap":null,"kmh":null,"stints":[["S",1,1,0]],"changes":0}]}},"drivers":{"12":{"code":"ANT","name":"Kimi Antonelli","team":"Mercedes","color":"#27F4D2"},"44":{"code":"HAM","name":"Lewis Hamilton","team":"Ferrari","color":"#E8002D"},"6":{"code":"HAD","name":"Isack Hadjar","team":"Red Bull","color":"#3671C6"},"81":{"code":"PIA","name":"Oscar Piastri","team":"McLaren","color":"#FF8000"},"30":{"code":"LAW","name":"Liam Lawson","team":"Racing Bulls","color":"#6692FF"},"41":{"code":"LIN","name":"Arvid Lindblad","team":"Racing Bulls","color":"#6692FF"},"10":{"code":"GAS","name":"Pierre Gasly","team":"Alpine","color":"#00A1E8"},"23":{"code":"ALB","name":"Alexander Albon","team":"Williams","color":"#64C4FF"},"31":{"code":"OCO","name":"Esteban Ocon","team":"Haas","color":"#B6BABD"},"14":{"code":"ALO","name":"Fernando Alonso","team":"Aston Martin","color":"#229971"},"5":{"code":"BOR","name":"Gabriel Bortoleto","team":"Audi","color":"#C7CBD1"},"63":{"code":"RUS","name":"George Russell","team":"Mercedes","color":"#27F4D2"},"27":{"code":"HUL","name":"Nico Hülkenberg","team":"Audi","color":"#C7CBD1"},"43":{"code":"COL","name":"Franco Colapinto","team":"Alpine","color":"#00A1E8"},"11":{"code":"PER","name":"Sergio Pérez","team":"Cadillac","color":"#D4AF37"},"55":{"code":"SAI","name":"Carlos Sainz Jr.","team":"Williams","color":"#64C4FF"},"16":{"code":"LEC","name":"Charles Leclerc","team":"Ferrari","color":"#E8002D"},"18":{"code":"STR","name":"Lance Stroll","team":"Aston Martin","color":"#229971"},"1":{"code":"NOR","name":"Lando Norris","team":"McLaren","color":"#FF8000"},"87":{"code":"BEA","name":"Oliver Bearman","team":"Haas","color":"#B6BABD"},"77":{"code":"BOT","name":"Valtteri Bottas","team":"Cadillac","color":"#D4AF37"},"3":{"code":"VER","name":"Max Verstappen","team":"Red Bull","color":"#3671C6"},"22":{"code":"TSU","name":"Yuki Tsunoda","team":"Racing Bulls","color":"#6692FF"},"51":{"code":"CAM","name":"Rafael Câmara","team":"Haas","color":"#B6BABD"},"50":{"code":"HIR","name":"Ryō Hirakawa","team":"Haas","color":"#B6BABD"}},"season":[{"round":1,"gp":"australia","circuit":"melbourne","date":"2026-03-08","res":[[1,1,63],[2,2,12],[4,3,16],[7,4,44],[6,5,1],[20,6,3],[12,7,87],[9,8,41],[10,9,5],[14,10,10],[13,11,31],[15,12,23],[8,13,30],[16,14,43],[21,15,55],[18,16,11],[22,null,18],[17,null,14],[19,null,77],[3,null,6],[5,null,81],[11,null,27]]},{"round":2,"gp":"china","circuit":"shanghai","date":"2026-03-15","res":[[1,1,12],[2,2,63],[3,3,44],[4,4,16],[10,5,87],[7,6,10],[14,7,30],[9,8,6],[17,9,55],[12,10,43],[11,11,27],[15,12,41],[19,13,77],[13,14,31],[21,15,11],[8,null,3],[18,null,14],[20,null,18],[5,null,81],[6,null,1],[16,null,5],[23,null,23]]},{"round":3,"gp":"japan","circuit":"suzuka","date":"2026-03-29","res":[[1,1,12],[3,2,81],[4,3,16],[2,4,63],[5,5,1],[6,6,44],[7,7,10],[11,8,3],[14,9,30],[12,10,31],[13,11,27],[8,12,6],[9,13,5],[10,14,41],[16,15,55],[15,16,43],[19,17,11],[21,18,14],[20,19,77],[17,20,23],[22,null,18],[18,null,87]]},{"round":4,"gp":"miami","circuit":"miami","date":"2026-05-03","res":[[1,1,12],[4,2,1],[7,3,81],[5,4,63],[2,5,3],[6,6,44],[8,7,43],[3,8,16],[13,9,55],[15,10,23],[12,11,87],[21,12,5],[14,13,31],[16,14,41],[17,15,14],[20,16,11],[18,17,18],[19,18,77],[10,null,27],[11,null,30],[9,null,10],[23,null,6]]},{"round":5,"gp":"canada","circuit":"montreal","date":"2026-05-24","res":[[2,1,12],[5,2,44],[6,3,3],[8,4,16],[7,5,6],[10,6,43],[12,7,30],[14,8,10],[15,9,55],[16,10,87],[4,11,81],[11,12,27],[13,13,5],[17,14,31],[23,15,18],[21,16,77],[20,null,11],[3,null,1],[1,null,63],[19,null,14],[18,null,23],[9,null,41]]},{"round":6,"gp":"monaco","circuit":"monaco","date":"2026-06-07","res":[[1,1,12],[3,2,44],[5,3,6],[7,4,81],[10,5,30],[15,6,41],[9,7,10],[11,8,23],[17,9,31],[21,10,14],[23,11,5],[6,12,63],[13,13,27],[14,14,43],[18,15,11],[12,16,55],[4,null,16],[22,null,18],[8,null,1],[19,null,87],[20,null,77],[2,null,3]]},{"round":7,"gp":"barcelona-catalunya","circuit":"catalunya","date":"2026-06-14","res":[[2,1,44],[1,2,63],[4,3,1],[5,4,3],[7,5,81],[6,6,6],[14,7,10],[8,8,30],[11,9,41],[13,10,43],[12,11,5],[16,12,55],[17,13,31],[19,14,11],[10,15,16],[3,16,12],[15,17,87],[18,null,23],[23,null,14],[9,null,27],[20,null,77],[21,null,18]]},{"round":8,"gp":"austria","circuit":"spielberg","date":"2026-06-28","res":[[1,1,63],[5,2,3],[4,3,12],[7,4,81],[3,5,44],[8,6,6],[6,7,1],[2,8,16],[9,9,30],[10,10,41],[12,11,5],[14,12,27],[11,13,10],[13,14,87],[16,15,43],[15,16,31],[18,17,23],[21,18,14],[22,null,18],[17,null,55],[19,null,11],[20,null,77]]},{"round":9,"gp":"great-britain","circuit":"silverstone","date":"2026-07-05","res":[[2,1,16],[4,2,63],[3,3,44],[6,4,1],[5,5,6],[10,6,30],[9,7,41],[11,8,5],[19,9,43],[15,10,10],[8,11,81],[13,12,87],[17,13,31],[20,14,11],[1,15,12],[18,16,77],[14,17,55],[23,18,14],[22,19,18],[7,20,3],[16,null,23],[12,null,27]]},{"round":10,"gp":"belgium","circuit":"spa-francorchamps","date":"2026-07-19","res":[[1,1,12],[4,2,16],[2,3,3],[5,4,44],[6,5,81],[21,6,6],[13,7,1],[8,8,5],[7,9,41],[11,10,43],[10,11,10],[9,12,30],[12,13,27],[14,14,87],[15,15,23],[19,16,55],[16,17,31],[17,18,77],[22,19,14],[20,null,18],[18,null,11],[3,null,63]]},{"round":11,"gp":"hungary","circuit":"hungaroring","date":"2026-07-26","res":[[1,1,1],[4,2,3],[7,3,12],[2,4,16],[5,5,44],[8,6,6],[6,7,63],[11,8,30],[10,9,27],[9,10,41],[14,11,5],[12,12,10],[20,13,18],[16,14,14],[13,15,43],[15,16,31],[19,17,23],[18,18,55],[17,19,87],[3,null,81],[23,null,11],[21,null,77]]},{"round":12,"gp":"netherlands","circuit":"zandvoort","date":"2026-08-23","res":[[1,1,1],[3,2,12],[2,3,63],[5,4,44],[6,5,16],[4,6,81],[8,7,30],[13,8,27],[18,9,14],[11,10,10],[12,11,22],[10,12,41],[9,13,5],[14,14,43],[23,15,11],[17,16,55],[16,17,23],[21,null,77],[15,null,31],[19,null,18],[20,null,87],[7,null,3]]},{"round":13,"gp":"italy","circuit":"monza","date":"2026-09-06","res":[[19,1,12],[2,2,63],[5,3,3],[8,4,1],[6,5,81],[4,6,44],[1,7,10],[9,8,41],[7,9,43],[15,10,22],[10,11,5],[12,12,27],[13,13,55],[23,14,30],[11,15,87],[14,16,31],[20,17,23],[17,18,11],[16,19,77],[18,null,18],[23,null,14],[3,null,16]]},{"round":14,"gp":"spain","circuit":"madring","date":"2026-09-13","res":[[2,1,12],[3,2,3],[1,3,1],[5,4,16],[6,5,63],[8,6,30],[9,7,43],[7,8,81],[10,9,41],[11,10,27],[13,11,31],[14,12,10],[12,13,5],[15,14,22],[16,15,23],[23,16,87],[17,17,14],[19,18,77],[20,null,55],[18,null,11],[21,null,18],[4,null,44]]},{"round":15,"gp":"azerbaijan","circuit":"baku","date":"2026-09-26","res":[[1,1,63],[8,2,3],[4,3,6],[2,4,16],[16,5,12],[6,6,44],[15,7,41],[13,8,31],[10,9,87],[14,10,55],[18,11,27],[11,12,30],[3,13,81],[20,14,11],[17,15,5],[19,16,77],[9,null,43],[7,null,10],[5,null,1],[12,null,23],[21,null,14],[22,null,18]]},{"round":16,"gp":"bahrain","circuit":"sepang","date":"2026-10-04","res":[[1,1,3],[3,2,12],[2,3,44],[4,4,16],[8,5,6],[6,6,81],[11,7,30],[12,8,14],[5,9,1],[22,10,41],[15,11,27],[14,12,18],[21,13,43],[16,14,87],[17,15,31],[9,16,10],[13,17,55],[10,18,5],[20,19,11],[7,20,63],[18,null,23],[19,null,77]]},{"round":17,"gp":"singapore","circuit":"marina-bay","date":"2026-10-11","res":[[1,1,3],[2,2,16],[4,3,12],[5,4,1],[6,5,81],[3,6,44],[8,7,30],[10,8,27],[19,9,63],[23,10,6],[7,11,10],[11,12,87],[12,13,31],[13,14,55],[9,15,41],[23,16,14],[17,17,11],[16,18,23],[18,19,77],[23,null,18],[15,null,43],[14,null,5]]},{"round":18,"gp":"united-states","circuit":"austin","date":"2026-10-25","res":[[1,1,12],[4,2,16],[2,3,3],[5,4,44],[8,5,1],[3,6,6],[7,7,81],[6,8,63],[9,9,30],[10,10,10],[11,11,27],[14,12,41],[21,13,5],[15,14,31],[23,15,18],[12,16,14],[17,17,23],[16,18,55],[18,19,11],[19,null,77],[20,null,43],[13,null,87]]},{"round":19,"gp":"mexico","circuit":"mexico-city","date":"2026-11-01","res":[[5,1,3],[1,2,44],[4,3,12],[3,4,16],[6,5,1],[2,6,63],[23,7,30],[13,8,5],[7,9,6],[18,10,50],[16,11,23],[15,12,55],[12,13,81],[10,14,27],[11,15,43],[20,16,11],[9,17,10],[8,null,41],[14,null,87],[21,null,77],[19,null,18],[17,null,14]]},{"round":20,"gp":"sao-paulo","circuit":"interlagos","date":"2026-11-08","res":[[1,1,1],[21,2,3],[5,3,6],[7,4,63],[2,5,12],[10,6,81],[3,7,30],[14,8,16],[20,9,44],[4,10,27],[18,11,41],[8,12,14],[13,13,43],[15,14,10],[9,15,23],[19,16,5],[6,17,87],[22,18,11],[12,19,55],[11,20,51],[16,null,18],[17,null,77]]},{"round":21,"gp":"las-vegas","circuit":"las-vegas","date":"2026-11-22","res":[[1,1,3],[3,2,1],[17,3,81],[6,4,12],[8,5,10],[9,6,43],[11,7,44],[20,8,55],[2,9,63],[10,10,16],[12,11,27],[13,12,5],[22,13,87],[23,14,30],[4,15,6],[15,16,51],[21,17,18],[19,18,77],[18,19,14],[5,null,41],[16,null,11],[14,null,23]]},{"round":22,"gp":"qatar","circuit":"lusail","date":"2026-11-29","res":[[2,1,12],[1,2,63],[4,3,81],[6,4,3],[3,5,1],[9,6,44],[7,7,16],[5,8,6],[10,9,30],[13,10,5],[11,11,87],[15,12,27],[14,13,43],[12,14,10],[16,15,55],[18,16,51],[17,17,23],[22,18,11],[21,19,77],[19,null,14],[20,null,18],[8,null,41]]},{"round":23,"gp":"abu-dhabi","circuit":"yas-marina","date":"2026-12-06","res":[[4,1,3],[5,2,81],[2,3,12],[3,4,63],[7,5,1],[6,6,44],[8,7,16],[1,8,6],[11,9,10],[14,10,87],[13,11,43],[12,12,27],[10,13,30],[15,14,55],[18,15,51],[19,16,14],[17,17,23],[20,18,18],[22,19,11],[16,null,5],[21,null,77],[9,null,41]]}]};
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ORDER=['S','M','H','I','W'];
+const COMP={S:{name:'Soft',col:'rossa',desc:'la più veloce, dura poco',hex:'#ff3b3b'},M:{name:'Medium',col:'gialla',desc:'via di mezzo',hex:'#ffd23f'},H:{name:'Hard',col:'bianca',desc:'lenta, dura tanto',hex:'#eef0f2'},I:{name:'Intermedia',col:'verde',desc:'pioggia leggera',hex:'#3fcf5e'},W:{name:'Wet',col:'blu',desc:'pioggia forte',hex:'#2f8bff'}};
+const TRACKS=['monaco','monza','abudhabi'];
+const SHORT={monaco:'7 giugno',monza:'6 settembre',abudhabi:'6 dicembre'};
+const GPNAME={australia:'Australia',china:'Cina',japan:'Giappone',miami:'Miami',canada:'Canada',monaco:'Monaco','barcelona-catalunya':'Barcellona',austria:'Austria','great-britain':'Gran Bretagna',belgium:'Belgio',hungary:'Ungheria',netherlands:'Olanda',italy:'Monza',spain:'Madrid',azerbaijan:'Baku',bahrain:'Sepang','singapore':'Singapore','united-states':'Austin',mexico:'Messico','sao-paulo':'San Paolo','las-vegas':'Las Vegas',qatar:'Qatar','abu-dhabi':'Abu Dhabi'};
+
+/* ---------- formattazione e statistica ---------- */
+const nf=(v,d=2)=>Number(v).toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d});
+const ni=v=>Number(v).toLocaleString('it-IT');
+const pc=(v,d=1)=>nf(v*100,d)+'%';
+const sum=a=>a.reduce((s,v)=>s+v,0);
+const mean=a=>sum(a)/a.length;
+const variance=a=>{const m=mean(a);return a.reduce((s,v)=>s+(v-m)**2,0)/(a.length-1)};
+const sd=a=>Math.sqrt(variance(a));
+const sorted=a=>[...a].sort((x,y)=>x-y);
+const ord=n=>n+'°';
+const vow=n=>n===8||n===11||(n>=80&&n<90);
+const ilN=n=>(vow(n)?"l'":'il ')+n+'°',dalN=n=>(vow(n)?"dall'":'dal ')+n+'°',alN=n=>(vow(n)?"all'":'al ')+n+'°';
+function pctl(a,p){const s=sorted(a),n=s.length,k=n*p,ki=Math.round(k);
+  if(Math.abs(k-ki)<1e-9){if(ki<=0)return{v:s[0],k,int:true,idx:[1]};if(ki>=n)return{v:s[n-1],k,int:true,idx:[n]};return{v:(s[ki-1]+s[ki])/2,k,int:true,idx:[ki,ki+1]}}
+  const c=Math.ceil(k);return{v:s[c-1],k,int:false,idx:[c]}}
+function five(a){const s=sorted(a),q1=pctl(s,.25).v,me=pctl(s,.5).v,q3=pctl(s,.75).v,iqr=q3-q1,lf=q1-1.5*iqr,uf=q3+1.5*iqr,inn=s.filter(v=>v>=lf&&v<=uf);return{min:s[0],max:s[s.length-1],q1,me,q3,iqr,lf,uf,wlo:Math.min(...inn),whi:Math.max(...inn),out:s.filter(v=>v<lf||v>uf),mean:mean(s)}}
+const drv=n=>D.drivers[String(n)]||{code:'#'+n,name:'Pilota '+n,team:'',color:'#888'};
+const race=t=>D.races[t];
+const withSpeed=t=>race(t).rows.filter(r=>r.kmh);
+/* scala lineare */
+const lin=(d0,d1,r0,r1)=>v=>r0+(v-d0)/(d1-d0)*(r1-r0);
+function niceTicks(lo,hi,count=6){const span=hi-lo,step0=span/count,mag=10**Math.floor(Math.log10(step0)),err=step0/mag,step=(err>=7.5?10:err>=3.5?5:err>=1.5?2:1)*mag,t=[];for(let v=Math.ceil(lo/step)*step;v<=hi+1e-9;v+=step)t.push(+v.toFixed(10));return t}
+
+/* ---------- svg helper ---------- */
+function svgEl(tag,attrs={},parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function mkSvg(host,W,H){[...host.children].forEach(c=>{if(c.tagName.toLowerCase()!=='svg')c.remove()});let s=host.querySelector(':scope>svg');if(!s){s=svgEl('svg');host.appendChild(s)}s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.setAttribute('width',W);s.setAttribute('height',H);s.style.maxWidth='100%';return s}
+function layer(svg,name){let g=svg.querySelector(`:scope>g[data-l="${name}"]`);if(!g){g=svgEl('g',{'data-l':name},svg)}return g}
+/* join con chiave: gli elementi esistenti si spostano con una transizione */
+const GEO=['x','y','width','height','cx','cy','r'];
+function join(parent,items,key,tag,apply){const old=new Map();for(const c of [...parent.children])old.set(c.dataset.k,c);const keep=new Set();
+  items.forEach((d,i)=>{const k=String(key(d,i));let node=old.get(k),isNew=!node;if(isNew){node=document.createElementNS(NS,tag);node.dataset.k=k;parent.appendChild(node)}keep.add(k);apply(node,d,i,isNew)});
+  for(const [k,c] of old)if(!keep.has(k))c.remove()}
+function geo(node,o,isNew,from){for(const k in o){if(GEO.includes(k)){const v=(isNew&&from&&k in from)?from[k]:o[k];node.setAttribute(k,v);node.style[k]=v+'px'}else node.setAttribute(k,o[k])}
+  if(isNew&&from){requestAnimationFrame(()=>requestAnimationFrame(()=>{for(const k in o)if(GEO.includes(k)){node.setAttribute(k,o[k]);node.style[k]=o[k]+'px'}}))}}
+const W=host=>Math.max(280,Math.floor(host.clientWidth||host.parentElement.clientWidth||600));
+const isNarrow=()=>innerWidth<640;
+
+/* ---------- tooltip ---------- */
+const tip=$('#tip');
+function showTip(html,x,y){tip.innerHTML=html;tip.classList.add('on');const r=tip.getBoundingClientRect();let left=x+14,top=y+16;if(left+r.width>innerWidth-8)left=x-r.width-14;if(top+r.height>innerHeight-8)top=y-r.height-12;tip.style.transform=`translate(${Math.max(8,left)}px,${Math.max(8,top)}px)`}
+const hideTip=()=>tip.classList.remove('on');
+document.addEventListener('pointermove',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(t)showTip(t.dataset.tip,e.clientX,e.clientY);else if(tip.classList.contains('on'))hideTip()},{passive:true});
+document.addEventListener('focusin',e=>{const t=e.target.closest('[data-tip]');if(t){const r=t.getBoundingClientRect();showTip(t.dataset.tip,r.left+r.width/2,r.top+r.height/2)}});
+document.addEventListener('focusout',hideTip);
+addEventListener('scroll',()=>{if(tip.classList.contains('on'))hideTip()},{passive:true});
+
+/* ---------- stato ---------- */
+const state={track:'monza',k:5,tyres:new Set(ORDER),p:.25,unit:'kmh',boxDots:true,boxFence:false,scMode:'track',strat:new Set(['S','M','H']),stints:3,rule:true,podN:22,podK:3,podOrd:true,podRep:false,evA:'S',evB:'H',evOp:'union',cond:1,event:'win',simC:'S'};
+
+/* ---------- componenti: icona gomma ---------- */
+function tyreSvg(c){return `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#0d0e10"/><circle class="tread" cx="24" cy="24" r="21" fill="none" stroke="#3a3f45" stroke-width="2.2" stroke-dasharray="3 3"/><circle class="ring" cx="24" cy="24" r="16.5" fill="none" stroke="${COMP[c].hex}" stroke-width="3.2"/><circle cx="24" cy="24" r="12" fill="#23272c"/><text x="24" y="28.2" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="12" fill="#f1f3f4">${c}</text></svg>`}
+function tyreButtons(host,set,{small=false,radio=false,onChange,disabled=()=>false}){host.innerHTML=ORDER.map(c=>`<button type="button" class="tyre${small?' sm':''}" data-c="${c}" style="--c:${COMP[c].hex}" ${radio?'role="radio"':''}>${tyreSvg(c)}<span><b>${COMP[c].name}</b><small>${COMP[c].col} · ${COMP[c].desc}</small></span></button>`).join('');
+  const sync=()=>$$('.tyre',host).forEach(b=>{const c=b.dataset.c,on=radio?set()===c:set().has(c);b.setAttribute(radio?'aria-checked':'aria-pressed',on);if(radio)b.setAttribute('aria-pressed',on);b.disabled=disabled(c);b.style.opacity=b.disabled?'.25':''});
+  host.addEventListener('click',e=>{const b=e.target.closest('.tyre');if(!b||b.disabled)return;onChange(b.dataset.c);sync()});sync();return sync}
+
+/* ---------- pista: controlli sincronizzati ---------- */
+function buildTrackSegs(){$$('.track-seg').forEach(seg=>{seg.innerHTML=TRACKS.map(t=>`<button type="button" data-track="${t}">${race(t).label}<small>${SHORT[t]} 2026</small></button>`).join('');seg.addEventListener('click',e=>{const b=e.target.closest('button[data-track]');if(b)setTrack(b.dataset.track)})});syncTrackSegs()}
+function syncTrackSegs(){$$('.track-seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.track===state.track))}
+function setTrack(t){if(t===state.track)return;state.track=t;syncTrackSegs();resetSim();invalidate('track')}
+
+/* ---------- rendering pigro: ogni capitolo si disegna quando è visibile ---------- */
+const chapters=[];
+function register(id,deps,fn){const el=document.getElementById(id);const c={el,deps,fn,dirty:true,visible:false};chapters.push(c);return c}
+function invalidate(dep){chapters.forEach(c=>{if(!dep||c.deps.includes(dep)){c.dirty=true;if(c.visible)schedule(c)}})}
+const queue=new Set();let qRaf=0;
+function schedule(c){queue.add(c);if(!qRaf)qRaf=requestAnimationFrame(()=>{qRaf=0;const list=[...queue];queue.clear();list.forEach(c=>{if(c.dirty){c.dirty=false;try{c.fn()}catch(err){console.error(err)}}})})}
+const io=new IntersectionObserver(es=>es.forEach(e=>{const c=chapters.find(c=>c.el===e.target);if(!c)return;c.visible=e.isIntersecting;if(c.visible&&c.dirty)schedule(c)}),{rootMargin:'300px 0px'});
+
+/* =========================================================
+   PRIMER
+   ========================================================= */
+function renderPrimer(){const rows=TRACKS.map(t=>{const r=race(t),win=r.rows.find(x=>x.pos===1);return `<div class="board-row" role="row"><span role="cell"><b>${r.label}</b><small>${SHORT[t]} 2026</small></span><span role="cell">${nf(r.km,3)} km<small>× ${r.laps} giri</small></span><span role="cell">${r.turns} curve</span><span role="cell">${ni(Math.round(r.distance))} km</span><span role="cell">${drv(win.n).name}<small>vincitore</small></span></div>`}).join('');
+  $('#board').innerHTML=`<div class="board-row" role="row"><span role="columnheader">Gara</span><span role="columnheader">Pista</span><span role="columnheader">Curve</span><span role="columnheader">Distanza</span><span role="columnheader">Ha vinto</span></div>`+rows;
+  $('#tyreLegend').innerHTML=ORDER.map(c=>`<div>${tyreSvg(c)}<b>${COMP[c].name}</b>${COMP[c].col}, ${COMP[c].desc}</div>`).join('')}
+
+/* =========================================================
+   LEZIONE 1 · classi e frequenze
+   ========================================================= */
+function makeClasses(vals,k){const mn=Math.min(...vals),mx=Math.max(...vals),range=mx-mn,q=range/k;let h=Math.ceil(q*2-1e-9)/2;const start=Math.floor(mn);while(start+h*k<=mx)h+=.5;
+  const cls=[];for(let i=0;i<k;i++){const a=start+i*h,b=a+h;cls.push({a,b,c:(a+b)/2,n:vals.filter(v=>v>=a-1e-9&&v<b-1e-9).length})}return{mn,mx,range,q,h,start,end:start+h*k,cls}}
+function bestK(vals){let best=5,bw=1e9;for(let k=4;k<=8;k++){const m=makeClasses(vals,k),w=(m.h-m.q)/m.h;if(w<bw-1e-9){bw=w;best=k}}return best}
+let c1hl=-1;
+function renderC1(){const rows=withSpeed(state.track),vals=rows.map(r=>r.kmh),k=state.k,M=makeClasses(vals,k),host=$('#c1dots'),w=W(host),narrow=isNarrow();
+  const padL=narrow?30:40,padR=12,x=lin(M.start,M.end,padL,w-padR);
+  /* pallini */
+  const sr=narrow?10:13,gap=sr*2+2,lanes=[],sortedRows=[...rows].sort((a,b)=>a.kmh-b.kmh);const pos=new Map();
+  sortedRows.forEach(r=>{const px=x(r.kmh);let L=0;while(lanes[L]!==undefined&&px-lanes[L]<gap)L++;lanes[L]=px;pos.set(r.n,{px,L})});
+  const nl=Math.max(3,lanes.length),H1=12+nl*gap+6,s1=mkSvg(host,w,H1);
+  const gB=layer(s1,'bounds');gB.innerHTML='';M.cls.forEach((c,i)=>{svgEl('line',{x1:x(c.a),x2:x(c.a),y1:6,y2:H1-4,stroke:'rgba(232,238,242,.12)'},gB)});svgEl('line',{x1:x(M.end),x2:x(M.end),y1:6,y2:H1-4,stroke:'rgba(232,238,242,.12)'},gB);
+  const gD=layer(s1,'dots');
+  join(gD,rows,r=>r.n,'g',(node,r,i,isNew)=>{const p=pos.get(r.n),cy=H1-sr-6-p.L*gap,ci=M.cls.findIndex(c=>r.kmh>=c.a-1e-9&&r.kmh<c.b-1e-9),d=drv(r.n);node.setAttribute('class','dot-g');node.dataset.cls=ci;node.setAttribute('tabindex','0');
+    node.innerHTML=`<circle class="dot" r="${sr}"/><text class="dot-t" y="${narrow?2.8:3.4}" text-anchor="middle" style="font-size:${narrow?7.5:9}px">${d.code}</text>`;node.dataset.tip=`<b>${d.name}</b> · ${d.team}<br>${nf(r.kmh)} km/h nel giro ${r.bestLap} (${nf(r.best,3)} s)`;
+    const to=`translate(${p.px}px,${cy}px)`;if(isNew&&!reduced){node.style.transform=`translate(${p.px}px,-30px)`;node.style.opacity=0;requestAnimationFrame(()=>requestAnimationFrame(()=>{node.style.transform=to;node.style.opacity=1}))}else node.style.transform=to});
+  /* istogramma */
+  const hh=$('#c1hist'),H2=narrow?210:270,s2=mkSvg(hh,w,H2),top=22,bot=H2-40,maxN=Math.max(...M.cls.map(c=>c.n),1),yMax=Math.max(4,Math.ceil(maxN/2)*2),y=lin(0,yMax,bot,top);
+  const gA=layer(s2,'ax');gA.setAttribute('class','ax');let a='';for(let v=0;v<=yMax;v+=yMax>8?2:1){a+=`<line x1="${padL}" x2="${w-padR}" y1="${y(v)}" y2="${y(v)}"/><text x="${padL-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`}
+  a+=`<line class="base" x1="${padL}" x2="${w-padR}" y1="${bot}" y2="${bot}"/>`;const step=narrow&&k>5?2:1;M.cls.forEach((c,i)=>{if(i%step===0)a+=`<text x="${x(c.a)}" y="${bot+18}" text-anchor="middle">${nf(c.a,c.a%1?1:0)}</text>`});a+=`<text x="${x(M.end)}" y="${bot+18}" text-anchor="middle">${nf(M.end,M.end%1?1:0)}</text><text x="${(padL+w-padR)/2}" y="${bot+36}" text-anchor="middle">km/h</text>`;gA.innerHTML=a;
+  const maxC=Math.max(...M.cls.map(c=>c.n)),gH=layer(s2,'bars');
+  join(gH,M.cls,(c,i)=>k+'-'+i,'rect',(node,c,i,isNew)=>{node.setAttribute('class','bar anim'+(c.n===maxC&&c.n>0?' mode':''));node.dataset.i=i;node.dataset.tip=`<b>[${nf(c.a,1)} ; ${nf(c.b,1)})</b> km/h<br>${c.n} ${c.n===1?'pilota':'piloti'} · ${pc(c.n/vals.length)}`;geo(node,{x:x(c.a)+1,width:Math.max(0,x(c.b)-x(c.a)-2),y:y(c.n),height:bot-y(c.n),rx:2},isNew,{y:bot,height:0})});
+  const gL=layer(s2,'lab');gL.innerHTML=M.cls.map(c=>c.n?`<text class="lbl t-ink" x="${(x(c.a)+x(c.b))/2}" y="${y(c.n)-7}" text-anchor="middle">${c.n}</text>`:'').join('');
+  /* tabella */
+  let cum=0;const n=vals.length;
+  $('#c1tab').innerHTML=`<thead><tr><th>Classe (km/h)</th><th>Centro</th><th>n<sub>i</sub></th><th>f<sub>i</sub></th><th>%</th><th>N<sub>i</sub></th></tr></thead><tbody>${M.cls.map((c,i)=>{cum+=c.n;return `<tr data-i="${i}" class="${c.n===maxC&&c.n>0?'hl':''}${c.n?'':' zero'}"><td>[${nf(c.a,1)} ; ${nf(c.b,1)})</td><td>${nf(c.c,2)}</td><td>${c.n}</td><td>${nf(c.n/n,3)}</td><td>${nf(c.n/n*100,1)}</td><td>${cum}</td></tr>`}).join('')}</tbody><tfoot><tr><td>Totale</td><td></td><td>${n}</td><td>1,000</td><td>100</td><td></td></tr></tfoot>`;
+  const bk=bestK(vals);
+  $('#c1calc').innerHTML=`Campo di variazione: ${nf(M.mx)} − ${nf(M.mn)} = <b>${nf(M.range)}</b> km/h<br>Ampiezza: ${nf(M.range)} ÷ ${k} = ${nf(M.q,3)} → per eccesso <b>${nf(M.h,1)}</b> km/h<br>Prima classe da ${ni(M.start)} km/h, l'ultima arriva a ${nf(M.end,1)}.`;
+  $('#c1hint').textContent=bk===k?`Con ${k} classi il quoziente è il più vicino al suo arrotondamento: è la scelta che le slide consigliano per questa pista.`:`Prova ${bk} classi: il quoziente si avvicina di più al suo arrotondamento, la scelta consigliata dalle slide.`;
+  const modal=M.cls.filter(c=>c.n===maxC),cm=sum(M.cls.map(c=>c.c*c.n))/n;
+  $('#c1read').innerHTML=`A ${race(state.track).label} la velocità media sul giro migliore va da ${nf(M.mn)} a ${nf(M.mx)} km/h. ${modal.length===1?`La classe più affollata è [${nf(modal[0].a,1)} ; ${nf(modal[0].b,1)}) con ${maxC} piloti`:`Ci sono ${modal.length} classi a pari merito con ${maxC} piloti`}. Usando i centri delle classi la media viene ${nf(cm)} km/h; con i dati veri è ${nf(mean(vals))}: la tabella fa perdere un po' di precisione.`;
+  $('#kOut').textContent=k;$('#kMinus').disabled=k<=4;$('#kPlus').disabled=k>=8;
+  setHL1(c1hl)}
+function setHL1(i){c1hl=i;$$('#c1dots .dot-g').forEach(d=>{d.classList.toggle('hi',i>=0&&d.dataset.cls==i);d.classList.toggle('lo',i>=0&&d.dataset.cls!=i)});$$('#c1hist .bar').forEach(b=>b.classList.toggle('hi',b.dataset.i==i));$$('#c1tab tbody tr').forEach(r=>r.style.outline=r.dataset.i==i?'1px solid var(--best)':'')}
+function initC1(){$('#kMinus').onclick=()=>{state.k=Math.max(4,state.k-1);invalidate('k')};$('#kPlus').onclick=()=>{state.k=Math.min(8,state.k+1);invalidate('k')};
+  const over=e=>{const b=e.target.closest('[data-i]');setHL1(b?+b.dataset.i:-1)};['#c1hist','#c1tab'].forEach(s=>{$(s).addEventListener('pointerover',over);$(s).addEventListener('pointerleave',()=>setHL1(-1))});
+  register('lezione-1',['track','k','size'],renderC1)}
+
+/* =========================================================
+   LEZIONE 2 · gomme
+   ========================================================= */
+function lapsByComp(t){const o={S:0,M:0,H:0,I:0,W:0};race(t).rows.forEach(r=>r.stints.forEach(([c,a,b])=>o[c]+=Math.max(0,b-a+1)));return o}
+function usedSet(r){return new Set(r.stints.filter(s=>s[2]>=s[1]).map(s=>s[0]))}
+function raceOrder(t){return [...race(t).rows].sort((a,b)=>(a.pos??99)-(b.pos??99)||b.laps-a.laps)}
+function renderC2(){const t=state.track,R=race(t),rows=raceOrder(t),sel=state.tyres,host=$('#c2rib'),w=W(host),narrow=isNarrow();
+  /* nastro della gara */
+  const lw=narrow?36:46,rh=narrow?13:16,gapR=narrow?3:4,H=rows.length*(rh+gapR)+30,sig=t+'|'+w;if(host.dataset.sig===sig){$$('.st',host).forEach(r=>r.classList.toggle('off',!sel.has(r.dataset.c)))}else{host.dataset.sig=sig;const s=mkSvg(host,w,H),x=lin(0,R.laps,lw,w-(narrow?46:70));
+  let o='';const ticks=niceTicks(0,R.laps,narrow?4:8);ticks.forEach(v=>{o+=`<line x1="${x(v)}" x2="${x(v)}" y1="0" y2="${H-22}" stroke="rgba(232,238,242,.07)"/><text class="lbl" x="${x(v)}" y="${H-6}" text-anchor="middle">${v===0?'via':'giro '+v}</text>`});
+  rows.forEach((r,i)=>{const yy=i*(rh+gapR),d=drv(r.n);o+=`<text class="rowlbl" x="0" y="${yy+rh-3}">${d.code}</text>`;
+    const st=r.stints;st.forEach((s,j)=>{const [c,a,b]=s;if(b<a)return;const x0=x(a-1),x1=x(b);o+=`<rect class="st${sel.has(c)?'':' off'}" data-c="${c}" x="${x0}" y="${yy}" width="${Math.max(1,x1-x0)}" height="${rh}" rx="2" fill="${COMP[c].hex}" data-tip="<b>${d.name}</b><br>${COMP[c].name} dal giro ${a} al ${b} · ${b-a+1} giri"/>`;
+      const prev=st[j-1];if(prev&&prev[2]>=prev[1]){const lp=prev[2]-prev[1]+1,same=prev[0]===c&&s[3]>0&&Math.abs(s[3]-(prev[3]+lp))<=1;if(!same)o+=`<line class="chg" x1="${x0}" x2="${x0}" y1="${yy-1}" y2="${yy+rh+1}"/>`}});
+    if(r.laps<R.laps){const xe=x(Math.max(r.laps,0)),gap=R.laps-r.laps,txt=r.pos?(narrow?`−${gap}`:`−${gap} ${gap===1?'giro':'giri'}`):(r.laps===0?(narrow?'rit.':'ritirato al via'):(narrow?'rit.':'ritirato'));o+=`<text class="ret" x="${xe+5}" y="${yy+rh-3}">${txt}</text>`}});
+  s.innerHTML=o}
+  const flagNote={monaco:'A Monaco nel finale sono arrivate due safety car e una bandiera rossa: durante la sospensione quasi tutti hanno montato gomme nuove, per questo molte strisce si spezzano negli stessi giri.',monza:'A Monza quasi tutti cambiano gomme al giro 3: la gara è stata fermata con la bandiera rossa dopo l\'incidente di Leclerc e tutti hanno montato gomme nuove.',abudhabi:'Ad Abu Dhabi la strategia più comune è Soft, Medium, Soft: due soste.'};
+  $('#c2ribcap').textContent=`${R.label}, ${R.laps} giri. Una riga per pilota, in ordine d'arrivo. Le righe sottili scure sono i cambi gomme; “−1 giro” indica chi è arrivato doppiato. ${flagNote[t]}`;
+  /* frequenze delle mescole */
+  const L=lapsByComp(t),selC=ORDER.filter(c=>sel.has(c)),tot=sum(selC.map(c=>L[c]));
+  const bh=$('#c2bars'),bw=W(bh),rowH=30,BH=Math.max(1,selC.length)*rowH+6,sb=mkSvg(bh,bw,BH),lab=96,maxL=Math.max(...selC.map(c=>L[c]),1),bx=lin(0,maxL,lab,bw-70);
+  const gb=layer(sb,'b');join(gb,selC,c=>c,'rect',(node,c,i,isNew)=>{node.setAttribute('class','anim');node.setAttribute('fill',COMP[c].hex);node.dataset.tip=`<b>${COMP[c].name}</b><br>${ni(L[c])} giri · ${tot?pc(L[c]/tot):'0%'}`;geo(node,{x:lab,y:i*rowH+4,height:rowH-10,width:Math.max(L[c]?2:0,bx(L[c])-lab),rx:3},isNew,{width:0})});
+  const gl=layer(sb,'l');gl.innerHTML=selC.map((c,i)=>`<text class="lbl t-mute" x="0" y="${i*rowH+rowH/2+4}">${COMP[c].name}</text><text class="lbl t-ink" x="${Math.max(lab,bx(L[c]))+8}" y="${i*rowH+rowH/2+4}">${ni(L[c])}</text>`).join('');
+  if(!selC.length){bh.innerHTML='<div class="empty">Scegli almeno una gomma qui sopra.</div>'}
+  let cum=0;$('#c2tab').innerHTML=selC.length?`<thead><tr><th>Gomma</th><th>Giri n<sub>i</sub></th><th>f<sub>i</sub></th><th>%</th><th>Cumulata</th></tr></thead><tbody>${selC.map(c=>{cum+=L[c];return `<tr class="${L[c]?'':'zero'}"><td><span class="sw" style="background:${COMP[c].hex}"></span>${COMP[c].name}</td><td>${ni(L[c])}</td><td>${tot?nf(L[c]/tot,3):'—'}</td><td>${tot?nf(L[c]/tot*100,1):'—'}</td><td>${ni(cum)}</td></tr>`}).join('')}</tbody><tfoot><tr><td>Totale</td><td>${ni(tot)}</td><td>${tot?'1,000':'—'}</td><td>${tot?'100':'—'}</td><td></td></tr></tfoot>`:'';
+  const zeros=selC.filter(c=>!L[c]);$('#c2note').textContent=zeros.length?`${zeros.map(c=>COMP[c].name).join(' e ')}: frequenza 0. ${zeros.some(c=>c==='I'||c==='W')?'Gara asciutta, nessuno le ha montate. ':''}Una modalità con frequenza zero resta comunque nella tabella.`:(selC.length===5?'':'Il totale conta solo i giri fatti con le gomme scelte.');
+  /* cambi gomme */
+  const who=rows.filter(r=>[...usedSet(r)].some(c=>sel.has(c))),ch=who.map(r=>r.changes),n=ch.length,sh=$('#c2sticks');
+  if(!n){sh.innerHTML='<div class="empty">Nessun pilota ha usato le gomme scelte.</div>';$('#c2stab').innerHTML='';$('#c2stats').innerHTML='';$('#c2read').textContent='';return}
+  const maxX=Math.max(4,...ch),xs=[...Array(maxX+1).keys()],F=xs.map(v=>ch.filter(c=>c===v).length),sw=W(sh),SH=200,ss=mkSvg(sh,sw,SH),pl=34,top=16,bot=SH-34,fMax=Math.max(...F),yM=Math.max(4,Math.ceil(fMax/2)*2),yy=lin(0,yM,bot,top),xx=lin(-.5,maxX+.5,pl,sw-10);
+  const ga=layer(ss,'ax');ga.setAttribute('class','ax');let a='';for(let v=0;v<=yM;v+=yM>8?2:1)a+=`<line x1="${pl}" x2="${sw-10}" y1="${yy(v)}" y2="${yy(v)}"/><text x="${pl-8}" y="${yy(v)+4}" text-anchor="end">${v}</text>`;a+=`<line class="base" x1="${pl}" x2="${sw-10}" y1="${bot}" y2="${bot}"/>`;xs.forEach(v=>a+=`<text x="${xx(v)}" y="${bot+18}" text-anchor="middle">${v}</text>`);a+=`<text x="${(pl+sw)/2}" y="${bot+32}" text-anchor="middle">cambi gomme in gara</text>`;ga.innerHTML=a;
+  const fMode=Math.max(...F),gs=layer(ss,'s');join(gs,xs,v=>v,'rect',(node,v,i,isNew)=>{node.setAttribute('class','anim');node.setAttribute('fill',F[v]===fMode?'var(--best)':'var(--ink)');node.dataset.tip=`<b>${v} ${v===1?'cambio':'cambi'}</b><br>${F[v]} ${F[v]===1?'pilota':'piloti'}: ${who.filter(r=>r.changes===v).map(r=>drv(r.n).code).join(', ')||'nessuno'}`;geo(node,{x:xx(v)-2,width:4,y:yy(F[v]),height:bot-yy(F[v])},isNew,{y:bot,height:0})});
+  const gd=layer(ss,'d');join(gd,xs,v=>v,'circle',(node,v,i,isNew)=>{node.setAttribute('class','anim');node.setAttribute('fill',F[v]===fMode?'var(--best)':'var(--ink)');node.style.display=F[v]?'':'none';geo(node,{cx:xx(v),cy:yy(F[v]),r:6},isNew,{cy:bot})});
+  const gt=layer(ss,'t');gt.innerHTML=xs.map(v=>F[v]?`<text class="lbl t-ink" x="${xx(v)+11}" y="${yy(F[v])+4}">${F[v]}</text>`:'').join('');
+  let C=0;const cumF=F.map(f=>C+=f),sxF=sum(xs.map(v=>v*F[v])),m=sxF/n;
+  $('#c2stab').innerHTML=`<thead><tr><th>Cambi x</th><th>Piloti F</th><th>x · F</th><th>Cumulata</th></tr></thead><tbody>${xs.map(v=>`<tr class="${F[v]===fMode?'hl':''}${F[v]?'':' zero'}"><td>${v}</td><td>${F[v]}</td><td>${v*F[v]}</td><td>${cumF[v]}</td></tr>`).join('')}</tbody><tfoot><tr><td>Totale</td><td>${n}</td><td>${sxF}</td><td></td></tr></tfoot>`;
+  const med=pctl(ch,.5),modes=xs.filter(v=>F[v]===fMode);
+  $('#c2stats').innerHTML=`<div class="stat"><span>Piloti contati</span><b>${n}</b></div><div class="stat"><span>Media x̄</span><b>${nf(m)}</b></div><div class="stat"><span>Mediana</span><b>${nf(med.v,med.v%1?1:0)}</b></div><div class="stat"><span>Moda</span><b>${modes.join(' e ')}</b></div>`;
+  const posTxt=med.idx.length===2?`${ilN(med.idx[0])} e ${ilN(med.idx[1])} dato`:`${ilN(med.idx[0])} dato`;
+  $('#c2read').innerHTML=`Media: ${sxF} ÷ ${n} = ${nf(m)} cambi a testa. Mediana: con n = ${n} serve ${posTxt}; nella cumulata ${med.idx.length===2&&sorted(ch)[med.idx[0]-1]!==sorted(ch)[med.idx[1]-1]?'cadono su valori diversi, quindi si fa la media':'si legge il valore'}: ${nf(med.v,med.v%1?1:0)}. ${sel.size<5?`Contiamo solo i piloti che hanno montato almeno una delle gomme scelte.`:''}`}
+let tyreSync;
+function initC2(){tyreSync=tyreButtons($('#tyrePick'),()=>state.tyres,{onChange:c=>{state.tyres.has(c)?state.tyres.delete(c):state.tyres.add(c);invalidate('tyres')}});register('lezione-2',['track','tyres','size'],renderC2)}
+
+/* =========================================================
+   LEZIONE 3 · percentili e variabilità
+   ========================================================= */
+const UNIT={kmh:{b:1,l:'km/h'},ms:{b:1/3.6,l:'m/s'},mph:{b:0.621371,l:'mph'}};
+function renderC3(){const t=state.track,rows=[...withSpeed(t)].sort((a,b)=>a.kmh-b.kmh),vals=rows.map(r=>r.kmh),n=vals.length,p=state.p,P=pctl(vals,p),F=five(vals);
+  const q1i=pctl(vals,.25).idx,q3i=pctl(vals,.75).idx,lo=Math.min(...q1i),hi=Math.max(...q3i);
+  $('#c3slots').innerHTML=rows.map((r,i)=>{const k=i+1,cls=['slot'];if(k>=lo&&k<=hi)cls.push('iqr');if(P.idx.includes(k))cls.push('pick');if([...q1i,...q3i,...pctl(vals,.5).idx].includes(k))cls.push('q');return `<div class="${cls.join(' ')}" data-tip="<b>${drv(r.n).name}</b><br>${ord(k)} dato: ${nf(r.kmh)} km/h"><i>${ord(k)}</i><b>${nf(r.kmh,1)}</b><em>${drv(r.n).code}</em></div>`}).join('');
+  const pp=Math.round(p*100);$('#pOut').textContent=pp+'°';$('#pSlider').style.setProperty('--fill',((pp-5)/90*100)+'%');
+  $('#c3calc').innerHTML=`n = ${n}, p = ${nf(p,2)}<br>k = ${n} × ${nf(p,2)} = <b>${nf(P.k,2)}</b><br>`+(P.int?`k è intero: media fra ${ilN(P.idx[0])} e ${ilN(P.idx[1])} dato<br>P<sub>${nf(p,2)}</sub> = (${nf(sorted(vals)[P.idx[0]-1])} + ${nf(sorted(vals)[P.idx[1]-1])}) ÷ 2 = <b>${nf(P.v)}</b> km/h`:`k non è intero: arrotondo per eccesso, prendo ${ilN(P.idx[0])} dato<br>P<sub>${nf(p,2)}</sub> = <b>${nf(P.v)}</b> km/h`)+`<br><span style="color:var(--mute)">${vow(pp)?"L'":'Il '}${pp}% dei piloti ha fatto il giro migliore a una velocità media non superiore a ${nf(P.v)} km/h.</span>`;
+  $('#c3q').innerHTML=`<div class="stat"><span>Q₁ · 25°</span><b>${nf(F.q1)}</b></div><div class="stat"><span>Mediana</span><b>${nf(F.me)}</b></div><div class="stat"><span>Q₃ · 75°</span><b>${nf(F.q3)}</b></div><div class="stat"><span>IQR</span><b>${nf(F.iqr)}</b></div>`;
+  /* tabella dispersione */
+  const U=UNIT[state.unit],b=U.b,stats=TRACKS.map(tr=>{const v=withSpeed(tr).map(r=>r.kmh*b),f=five(v),m=mean(v),s2=variance(v);return{tr,m,range:f.max-f.min,iqr:f.iqr,s2,s:Math.sqrt(s2),cv:Math.sqrt(s2)/m}});
+  const cols=[['m','Media',2],['range','Campo',2],['iqr','IQR',2],['s2','Varianza s²',2],['s','Dev. std s',3],['cv','CV',0]],maxOf=k=>Math.max(...stats.map(s=>s[k]));
+  $('#c3tab').innerHTML=`<thead><tr><th>Pista</th>${cols.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${stats.map(s=>`<tr class="${s.tr===t?'hl':''}"><td>${race(s.tr).label}</td>${cols.map(([k,,d])=>{const v=s[k],isMax=k!=='m'&&Math.abs(v-maxOf(k))<1e-12,bar=k==='m'?'':`background:linear-gradient(90deg,rgba(181,109,255,${isMax?.35:.16}) ${v/maxOf(k)*100}%,transparent 0)`;return `<td style="${bar}">${k==='cv'?pc(v,2):nf(v,d)}${isMax?' <span style="color:var(--best)">●</span>':''}</td>`}).join('')}</tr>`).join('')}</tbody>`;
+  $('#c3unit').innerHTML=state.unit==='kmh'?`Dati in km/h. Il pallino viola segna la pista più dispersa per ogni indice.`:`Trasformazione y = ${nf(b,4)} · x: media e deviazione standard si moltiplicano per ${nf(b,4)}, la varianza per ${nf(b*b,4)}. Il CV resta identico.`;
+  const bySd=[...stats].sort((a,b)=>b.s-a.s)[0],byCv=[...stats].sort((a,b)=>b.cv-a.cv)[0];
+  $('#c3read').innerHTML=bySd.tr!==byCv.tr?`In valore assoluto la pista più dispersa è ${race(bySd.tr).label} (s = ${nf(bySd.s,2)} ${U.l}), ma in proporzione alla media è ${race(byCv.tr).label} (CV ${pc(byCv.cv,2)}). È lo stesso caso dei neonati e degli adulti visto a lezione: per confrontare piste con velocità così diverse serve il coefficiente di variazione.`:`${race(bySd.tr).label} è la pista più dispersa sia in valore assoluto sia in proporzione alla media.`}
+function initC3(){const sl=$('#pSlider');sl.addEventListener('input',()=>{state.p=+sl.value/100;invalidate('p')});$('#unitSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.unit=b.dataset.u;$$('#unitSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));invalidate('unit')});register('lezione-3',['track','p','unit'],renderC3)}
+
+/* =========================================================
+   LEZIONE 4 · boxplot e correlazione
+   ========================================================= */
+function renderBox(){const t=state.track,rows=withSpeed(t),vals=rows.map(r=>r.kmh),F=five(vals),host=$('#c4box'),w=W(host),narrow=isNarrow(),H=narrow?190:210,s=mkSvg(host,w,H),pad=narrow?14:24;
+  const lo=Math.min(F.min,F.lf)-.6,hi=Math.max(F.max,F.uf)+.6,x=lin(state.boxFence?lo:F.min-1.2,state.boxFence?hi:F.max+1.2,pad,w-pad),cy=H*.44,bh=narrow?46:56;
+  let o='<g class="ax">';const d0=state.boxFence?lo:F.min-1.2,d1=state.boxFence?hi:F.max+1.2;niceTicks(d0,d1,narrow?5:8).forEach(v=>{o+=`<line x1="${x(v)}" x2="${x(v)}" y1="14" y2="${H-34}"/><text x="${x(v)}" y="${H-16}" text-anchor="middle">${nf(v,v%1?1:0)}</text>`});o+=`</g>`;
+  if(state.boxFence)o+=`<line x1="${x(F.lf)}" x2="${x(F.lf)}" y1="${cy-bh}" y2="${cy+bh}" stroke="var(--S)" stroke-dasharray="3 4"/><line x1="${x(F.uf)}" x2="${x(F.uf)}" y1="${cy-bh}" y2="${cy+bh}" stroke="var(--S)" stroke-dasharray="3 4"/><text class="lbl" x="${x(F.lf)}" y="${cy-bh-6}" text-anchor="middle" style="fill:var(--S)">Q₁ − 1,5·IQR</text><text class="lbl" x="${x(F.uf)}" y="${cy-bh-6}" text-anchor="middle" style="fill:var(--S)">Q₃ + 1,5·IQR</text>`;
+  o+=`<line x1="${x(F.wlo)}" x2="${x(F.q1)}" y1="${cy}" y2="${cy}" stroke="#c9d0d5" stroke-width="2"/><line x1="${x(F.q3)}" x2="${x(F.whi)}" y1="${cy}" y2="${cy}" stroke="#c9d0d5" stroke-width="2"/><line x1="${x(F.wlo)}" x2="${x(F.wlo)}" y1="${cy-12}" y2="${cy+12}" stroke="#c9d0d5" stroke-width="2"/><line x1="${x(F.whi)}" x2="${x(F.whi)}" y1="${cy-12}" y2="${cy+12}" stroke="#c9d0d5" stroke-width="2"/>`;
+  o+=`<rect x="${x(F.q1)}" y="${cy-bh/2}" width="${x(F.q3)-x(F.q1)}" height="${bh}" rx="4" fill="rgba(181,109,255,.2)" stroke="var(--best)" stroke-width="2" data-tip="Scatola da Q₁ = ${nf(F.q1)} a Q₃ = ${nf(F.q3)}<br>contiene il 50% centrale dei piloti"/><line x1="${x(F.me)}" x2="${x(F.me)}" y1="${cy-bh/2}" y2="${cy+bh/2}" stroke="#fff" stroke-width="3" data-tip="Mediana ${nf(F.me)} km/h"/>`;
+  o+=`<path d="M${x(F.mean)} ${cy+bh/2+8} l6 7 l-6 7 l-6 -7z" fill="var(--M)" data-tip="Media ${nf(F.mean)} km/h"/>`;
+  if(state.boxDots)rows.forEach((r,i)=>{const isOut=F.out.includes(r.kmh);if(isOut)return;const jy=cy+((i*37)%21-10)*1.6;o+=`<circle cx="${x(r.kmh)}" cy="${jy}" r="3.6" fill="#fff" fill-opacity=".55" data-tip="<b>${drv(r.n).name}</b><br>${nf(r.kmh)} km/h"/>`});
+  rows.filter(r=>F.out.includes(r.kmh)).forEach(r=>{o+=`<circle cx="${x(r.kmh)}" cy="${cy}" r="7" fill="var(--S)" stroke="var(--bg2)" stroke-width="2" tabindex="0" data-tip="<b>${drv(r.n).name}</b> · valore anomalo<br>${nf(r.kmh)} km/h, giro ${r.bestLap} di ${r.laps}"/><text class="lbl t-ink" x="${x(r.kmh)}" y="${cy-14}" text-anchor="middle">${drv(r.n).code}</text>`});
+  s.innerHTML=o;
+  /* panoramica */
+  const ah=$('#c4all'),aw=W(ah),AH=120,sa=mkSvg(ah,aw,AH),ax=lin(140,260,narrow?62:76,aw-10);let p='<g class="ax">';[140,160,180,200,220,240,260].forEach(v=>p+=`<line x1="${ax(v)}" x2="${ax(v)}" y1="0" y2="${AH-24}"/><text x="${ax(v)}" y="${AH-8}" text-anchor="middle">${v}</text>`);p+='</g>';
+  TRACKS.forEach((tr,i)=>{const f=five(withSpeed(tr).map(r=>r.kmh)),yy=14+i*30,on=tr===t;p+=`<text class="lbl ${on?'t-ink':''}" x="0" y="${yy+4}">${race(tr).label}</text><line x1="${ax(f.wlo)}" x2="${ax(f.whi)}" y1="${yy}" y2="${yy}" stroke="${on?'#fff':'#7d868d'}" stroke-width="1.5"/><rect x="${ax(f.q1)}" y="${yy-7}" width="${Math.max(2,ax(f.q3)-ax(f.q1))}" height="14" rx="2" fill="${on?'var(--best)':'#59626a'}" data-tip="${race(tr).label}: mediana ${nf(f.me)} km/h"/>`+f.out.map(v=>`<circle cx="${ax(v)}" cy="${yy}" r="3" fill="var(--S)"/>`).join('')});sa.innerHTML=p;
+  const skew=(F.mean-F.me)/sd(vals),skewTxt=Math.abs(skew)<.1?'quasi simmetrica: media e mediana sono vicine':skew<0?'asimmetrica a sinistra: la media sta sotto la mediana, tirata giù dai valori più bassi':'asimmetrica a destra: la media sta sopra la mediana';
+  $('#c4five').innerHTML=`<div class="stat"><span>Minimo</span><b>${nf(F.min)}</b></div><div class="stat"><span>Q₁</span><b>${nf(F.q1)}</b></div><div class="stat"><span>Mediana</span><b>${nf(F.me)}</b></div><div class="stat"><span>Q₃</span><b>${nf(F.q3)}</b></div><div class="stat"><span>Massimo</span><b>${nf(F.max)}</b></div><div class="stat"><span>Limiti anomali</span><b style="font-size:15px">${nf(F.lf)} – ${nf(F.uf)}</b></div>`;
+  const outs=rows.filter(r=>F.out.includes(r.kmh)).sort((a,b)=>a.kmh-b.kmh);
+  $('#c4read').innerHTML=(outs.length?`${outs.length===1?'Un pilota esce':'Escono'} dai limiti: ${outs.map(r=>`<b>${drv(r.n).name}</b> (${nf(r.kmh)} km/h${r.laps<race(t).laps*0.5?`, ritirato dopo ${r.laps} giri: ha avuto meno occasioni per un giro veloce`:r.pos===1?', il vincitore':''})`).join(' e ')}. Sono valori anomali: si controllano, non si cancellano.`:`Nessun pilota esce dai limiti Q₁ − 1,5·IQR e Q₃ + 1,5·IQR: niente valori anomali.`)+` La distribuzione è ${skewTxt} (media ${nf(F.mean)}, mediana ${nf(F.me)}).`}
+function pairsFor(mode){if(mode==='track')return race(state.track).rows.filter(r=>r.pos).map(r=>({x:r.grid??22,y:r.pos,n:r.n,pl:r.pitlane}));const out=[];D.season.forEach(s=>s.res.forEach(([g,p,n])=>{if(p)out.push({x:g>22?22:g,y:p,n,gp:s.gp,pl:g>22})}));return out}
+function renderScatter(){const mode=state.scMode,P=pairsFor(mode),n=P.length,X=P.map(p=>p.x),Y=P.map(p=>p.y),mx=mean(X),my=mean(Y),sp=sum(P.map(p=>(p.x-mx)*(p.y-my))),cov=sp/(n-1),sx=sd(X),sy=sd(Y),r=cov/(sx*sy);
+  const host=$('#c4sc'),w=W(host),narrow=isNarrow(),H=Math.min(w*.82,420),s=mkSvg(host,w,H),pl=narrow?34:44,pb=40,x=lin(.5,22.5,pl,w-10),y=lin(.5,22.5,H-pb,10);
+  const ga=layer(s,'ax');ga.setAttribute('class','ax');let a='';[1,5,10,15,20,22].forEach(v=>{a+=`<line x1="${x(v)}" x2="${x(v)}" y1="10" y2="${H-pb}"/><text x="${x(v)}" y="${H-pb+16}" text-anchor="middle">${v}</text><line x1="${pl}" x2="${w-10}" y1="${y(v)}" y2="${y(v)}"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`});
+  a+=`<text x="${(pl+w)/2}" y="${H-6}" text-anchor="middle">posizione di partenza (1 = davanti)</text><text transform="translate(11 ${(H-pb)/2}) rotate(-90)" text-anchor="middle">posizione d'arrivo (1 = vince)</text>`;
+  a+=`<line x1="${x(mx)}" x2="${x(mx)}" y1="10" y2="${H-pb}" stroke="var(--M)" stroke-dasharray="5 5" style="stroke:var(--M)"/><line x1="${pl}" x2="${w-10}" y1="${y(my)}" y2="${y(my)}" stroke="var(--M)" stroke-dasharray="5 5" style="stroke:var(--M)"/><text x="${x(mx)+5}" y="20" style="fill:var(--M)">x̄ = ${nf(mx,1)}</text><text x="${w-12}" y="${y(my)-6}" text-anchor="end" style="fill:var(--M)">ȳ = ${nf(my,1)}</text>`;ga.innerHTML=a;
+  const gd=layer(s,'d');
+  if(mode==='track'){const big=[...P].sort((a,b)=>(b.x-b.y)-(a.x-a.y))[0];
+    join(gd,P,p=>'t'+p.n,'circle',(node,p,i,isNew)=>{const pos=(p.x-mx)*(p.y-my)>=0,d=drv(p.n);node.setAttribute('class','anim');node.setAttribute('fill',pos?'#eef0f2':'var(--best)');node.setAttribute('stroke','var(--bg2)');node.setAttribute('stroke-width','2');node.setAttribute('tabindex','0');node.dataset.tip=`<b>${d.name}</b><br>partito ${p.pl?'dalla pit lane':ord(p.x)}, arrivato ${ord(p.y)}<br>prodotto degli scarti: ${nf((p.x-mx)*(p.y-my),1)}`;geo(node,{cx:x(p.x),cy:y(p.y),r:narrow?6:7.5},isNew,{cx:x(p.x),cy:y(p.x),r:0})});
+    layer(s,'lab').innerHTML=big&&big.x-big.y>=6?`<text class="lbl t-ink" x="${x(big.x)+10}" y="${y(big.y)+4}">${drv(big.n).code}: ${dalN(big.x)} ${alN(big.y)}</text>`:'';
+    $('#c4sccap').textContent=`${race(state.track).label}: ${n} piloti classificati. Chi si è ritirato non ha una posizione d'arrivo ed è escluso.`}
+  else{const cnt=new Map();P.forEach(p=>{const k=p.x+'-'+p.y;cnt.set(k,(cnt.get(k)||0)+1)});const cells=[...cnt].map(([k,c])=>{const [gx,gy]=k.split('-').map(Number);return{x:gx,y:gy,c}});
+    join(gd,cells,c=>'s'+c.x+'-'+c.y,'circle',(node,c,i,isNew)=>{const pos=(c.x-mx)*(c.y-my)>=0;node.setAttribute('class','anim');node.setAttribute('fill',pos?'#eef0f2':'var(--best)');node.setAttribute('fill-opacity','.8');node.removeAttribute('tabindex');node.dataset.tip=`partenza ${ord(c.x)} → arrivo ${ord(c.y)}<br>${c.c} ${c.c===1?'volta':'volte'} nella stagione`;geo(node,{cx:x(c.x),cy:y(c.y),r:Math.min(9,2.2+Math.sqrt(c.c)*2.3)},isNew,{cx:x(c.x),cy:y(c.y),r:0})});
+    layer(s,'lab').innerHTML='';$('#c4sccap').textContent=`Stagione 2026: ${n} arrivi in 23 gare. Più è grande il cerchio, più volte è capitata quella coppia partenza-arrivo.`}
+  $('#c4cov').innerHTML=`s<sub>xy</sub> = Σ(x<sub>i</sub> − x̄)(y<sub>i</sub> − ȳ) ÷ (n − 1)<br>= ${nf(sp,1)} ÷ ${n-1} = <b>${nf(cov,2)}</b> posizioni²<br>r = s<sub>xy</sub> ÷ (s<sub>x</sub> · s<sub>y</sub>) = ${nf(cov,2)} ÷ (${nf(sx,2)} · ${nf(sy,2)}) = <b>${nf(r,3)}</b>`;
+  const ar=Math.abs(r),force=ar>=.8?'forte':ar>=.5?'moderato':ar>=.3?'debole':'molto debole';
+  $('#c4r').innerHTML=`<div class="stat"><span>Coppie n</span><b>${n}</b></div><div class="stat"><span>Covarianza</span><b>${nf(cov,2)}</b></div><div class="stat"><span>Correlazione r</span><b style="color:var(--best)">${nf(r,3)}</b></div>`;
+  const extra=mode==='track'&&state.track==='monza'?' A Monza Antonelli è partito diciannovesimo per una penalità ed è arrivato primo: un solo punto lontano dalla nuvola basta ad abbassare r.':'';
+  $('#c4scread').innerHTML=`La covarianza è positiva: chi parte più indietro tende ad arrivare più indietro. r = ${nf(r,2)} indica un legame lineare ${force}.${extra} Attenzione: non è una causa. Chi parte davanti di solito ha anche la macchina più veloce, ed è quella a fargli vincere sia la qualifica sia la gara.`}
+function initC4(){$('#boxDots').onchange=e=>{state.boxDots=e.target.checked;invalidate('box')};$('#boxFence').onchange=e=>{state.boxFence=e.target.checked;invalidate('box')};
+  $('#scMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.scMode=b.dataset.m;$$('#scMode button').forEach(x=>x.setAttribute('aria-pressed',x===b));invalidate('sc')});
+  register('lezione-4',['track','box','sc','size'],()=>{renderBox();renderScatter()})}
+
+/* =========================================================
+   LEZIONE 5 · combinatoria ed eventi
+   ========================================================= */
+function realStrategies(t){const m=new Map();race(t).rows.forEach(r=>{const seq=[];r.stints.forEach((s,j)=>{const prev=r.stints[j-1];if(s[2]<s[1])return;if(prev&&prev[2]>=prev[1]){const lp=prev[2]-prev[1]+1;if(prev[0]===s[0]&&s[3]>0&&Math.abs(s[3]-(prev[3]+lp))<=1)return}seq.push(s[0])});const k=seq.join('');if(!m.has(k))m.set(k,[]);m.get(k).push(r.n)});return[...m].map(([k,ns])=>({seq:k,ns})).sort((a,b)=>b.ns.length-a.ns.length||a.seq.length-b.seq.length)}
+function seqHtml(seq,cls='',extra=''){return `<span class="seq ${cls}">${[...seq].map(c=>`<i style="--c:${COMP[c].hex}">${c}</i>`).join('')}${extra}</span>`}
+function fact(n){let r=1;for(let i=2;i<=n;i++)r*=i;return r}
+function falling(n,k){let r=1;for(let i=0;i<k;i++)r*=n-i;return r}
+function comb(n,k){if(k<0||k>n)return 0;k=Math.min(k,n-k);let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)}
+function renderC5(){const sel=ORDER.filter(c=>state.strat.has(c)),n=sel.length,k=state.stints,total=n**k,dry=sel.every(c=>'SMH'.includes(c)),rule=state.rule&&n>0,valid=rule?total-n:total;
+  $('#sOut').textContent=k;$('#sMinus').disabled=k<=1;$('#sPlus').disabled=k>=4;
+  if(!n){$('#c5calc').innerHTML='Scegli almeno una gomma.';$('#c5list').innerHTML='';}
+  else{$('#c5calc').innerHTML=`Ordine: conta (Soft poi Hard non è Hard poi Soft). Ripetizione: sì, posso rimontare la stessa gomma.<br>Disposizioni con ripetizione: n<sup>k</sup> = ${n}<sup>${k}</sup> = <b>${ni(total)}</b> sequenze`+(rule?`<br>Quelle con una gomma sola sono ${n} (${sel.map(c=>c.repeat(k)).join(', ')}).<br>Complemento: ${ni(total)} − ${n} = <b>${ni(valid)}</b> strategie valide`:'')+(state.rule&&!dry?'<br><span style="color:var(--mute)">Con Intermedie o Wet la regola delle due gomme in pratica non si applica: qui la lasciamo per fare il conto.</span>':'');
+    const all=[];const rec=(p)=>{if(p.length===k){all.push(p);return}sel.forEach(c=>rec(p+c))};if(total<=1024)rec('');
+    const real=new Map(realStrategies(state.track).map(s=>[s.seq,s.ns.length])),shown=all.slice(0,120);
+    $('#c5listh').textContent=total<=1024?`Tutte le ${ni(total)} sequenze${all.length>shown.length?` (prime ${shown.length})`:''}`:`Troppe sequenze da elencare: ${ni(total)}`;
+    $('#c5list').innerHTML=shown.map(sq=>{const bad=rule&&new Set(sq).size===1,cnt=real.get(sq);return seqHtml(sq,(bad?'bad':'')+(cnt?' real':''),cnt?`<em>${cnt}</em>`:'')}).join('')}
+  const R=realStrategies(state.track),lab=race(state.track).label;
+  const byK=[1,2,3,4,5,6,7,8].map(kk=>R.filter(x=>x.seq.length===kk)).filter(g=>g.length),top=R[0];
+  $('#c5real').innerHTML=`<p style="margin:0 0 12px">A ${lab} ${race(state.track).rows.length} piloti hanno usato <b>${R.length}</b> strategie diverse. La più usata: ${seqHtml(top.seq)} da ${top.ns.length} ${top.ns.length===1?'pilota':'piloti'}.</p>`+byK.map(g=>`<p class="note" style="margin:10px 0 6px">${g[0].seq.length} ${g[0].seq.length===1?'stint':'stint'} · ${sum(g.map(x=>x.ns.length))} piloti</p><div class="seqs" style="margin:0;max-height:none">${g.map(x=>seqHtml(x.seq,x.seq.length===k&&[...x.seq].every(c=>sel.includes(c))?'real':'',`<em data-tip="${x.ns.map(n=>drv(n).name).join('<br>')}">×${x.ns.length}</em>`)).join('')}</div>`).join('')+`<p class="note">Una gomma sola vuol dire che il pilota si è ritirato prima di fermarsi ai box. Nella lista a sinistra le strategie usate davvero hanno il bordo viola e il numero di piloti.</p>`;
+  /* podio */
+  if(!state.podRep&&state.podK>state.podN)state.podK=state.podN;$('#podK').value=state.podK;
+  const N=state.podN,K=Math.min(state.podK,state.podRep?8:N),ordr=state.podOrd,rep=state.podRep;let name,form,val;
+  if(ordr&&!rep){val=falling(N,K);name=K===N?'Permutazioni':'Disposizioni semplici';form=K===N?`P<sub>${N}</sub> = ${N}! `:`D<sub>${N},${K}</sub> = ${[...Array(K)].map((_,i)=>N-i).join(' · ')}`}
+  else if(ordr&&rep){val=N**K;name='Disposizioni con ripetizione';form=`${N}<sup>${K}</sup>`}
+  else if(!ordr&&!rep){val=comb(N,K);name='Combinazioni semplici';form=`C<sub>${N},${K}</sub> = (${N} su ${K}) = ${ni(falling(N,K))} ÷ ${K}!`}
+  else{val=comb(N+K-1,K);name='Combinazioni con ripetizione';form=`(${N}+${K}−1 su ${K}) = (${N+K-1} su ${K})`}
+  const ex={'Disposizioni semplici':`l'ordine d'arrivo dei primi ${K}`,'Permutazioni':`tutti i ${N} piloti in fila`,'Disposizioni con ripetizione':`${K} gare di fila, chi vince ognuna (lo stesso pilota può rivincere)`,'Combinazioni semplici':`quali ${K} piloti salgono sul podio, senza contare l'ordine`,'Combinazioni con ripetizione':`gruppi di ${K} scelti fra ${N}, con ripetizione`};
+  $('#c5pod').innerHTML=`<b>${name}</b>: ${ex[name]}.<br>${form} = <b class="big" style="font-size:28px">${ni(val)}</b><br><span style="color:var(--mute)">Indovinare a caso: 1 possibilità su ${ni(val)}, cioè ${val>1e6?'praticamente zero':pc(1/val,3)}.</span>`;
+  $('#podNOut').textContent=N;$('#podKOut').textContent=state.podK;$('#podN').style.setProperty('--fill',((N-2)/20*100)+'%');const pk=$('#podK');pk.max=state.podRep?8:Math.min(8,N);pk.style.setProperty('--fill',((state.podK-1)/(pk.max-1)*100)+'%');
+  renderEvents()}
+const OPS=[['union','A ∪ B'],['inter','A ∩ B'],['Ac','Aᶜ'],['A-B','A ∩ Bᶜ'],['nU','(A ∪ B)ᶜ'],['dm','Aᶜ ∩ Bᶜ']];
+function renderEvents(){const rows=raceOrder(state.track),A=new Set(rows.filter(r=>usedSet(r).has(state.evA)).map(r=>r.n)),B=new Set(rows.filter(r=>usedSet(r).has(state.evB)).map(r=>r.n)),S=rows.map(r=>r.n);
+  const f={union:n=>A.has(n)||B.has(n),inter:n=>A.has(n)&&B.has(n),Ac:n=>!A.has(n),'A-B':n=>A.has(n)&&!B.has(n),nU:n=>!(A.has(n)||B.has(n)),dm:n=>!A.has(n)&&!B.has(n)}[state.evOp],res=S.filter(f);
+  $('#c5chips').innerHTML=rows.map(r=>{const d=drv(r.n),on=f(r.n);return `<span class="chip ${on?'on':'off'}" style="--tc:${d.color}" data-tip="<b>${d.name}</b><br>${[...usedSet(r)].map(c=>COMP[c].name).join(', ')||'nessuna gomma'}">${d.code}</span>`}).join('');
+  const nm=c=>COMP[c].name,lbl=OPS.find(o=>o[0]===state.evOp)[1],pp=n=>n+' '+(n===1?'pilota':'piloti');
+  let t=`A = “ha montato le ${nm(state.evA)}”: ${pp(A.size)} · B = “ha montato le ${nm(state.evB)}”: ${pp(B.size)}<br>${lbl} = <b>${res.length}</b> ${res.length===1?'pilota':'piloti'} su ${S.length}`;
+  if(state.evOp==='nU'||state.evOp==='dm'){const other=state.evOp==='nU'?S.filter(n=>!A.has(n)&&!B.has(n)):S.filter(n=>!(A.has(n)||B.has(n)));t+=`<br>De Morgan: (A ∪ B)ᶜ e Aᶜ ∩ Bᶜ danno ${other.length===1?'lo stesso pilota':'gli stessi '+other.length+' piloti'} ✓`}
+  if(state.evOp==='inter'&&!res.length)t+='<br>A e B sono incompatibili: nessuno ha usato entrambe.';
+  if(state.evOp==='union')t+=`<br>|A ∪ B| = |A| + |B| − |A ∩ B| = ${A.size} + ${B.size} − ${S.filter(n=>A.has(n)&&B.has(n)).length} = ${res.length}`;
+  $('#c5ev').innerHTML=t}
+let stratSync;
+function initC5(){stratSync=tyreButtons($('#stratPick'),()=>state.strat,{small:true,onChange:c=>{state.strat.has(c)?state.strat.delete(c):state.strat.add(c);invalidate('strat')}});
+  $('#sMinus').onclick=()=>{state.stints=Math.max(1,state.stints-1);invalidate('strat')};$('#sPlus').onclick=()=>{state.stints=Math.min(4,state.stints+1);invalidate('strat')};$('#ruleChk').onchange=e=>{state.rule=e.target.checked;invalidate('strat')};
+  $('#podN').oninput=e=>{state.podN=+e.target.value;if(!state.podRep&&state.podK>state.podN)state.podK=state.podN;$('#podK').value=state.podK;invalidate('strat')};$('#podK').oninput=e=>{state.podK=+e.target.value;invalidate('strat')};
+  $('#podOrd').onchange=e=>{state.podOrd=e.target.checked;invalidate('strat')};$('#podRep').onchange=e=>{state.podRep=e.target.checked;invalidate('strat')};
+  ['#evA','#evB'].forEach((s,i)=>{const el=$(s);el.innerHTML=ORDER.map(c=>`<option value="${c}">${COMP[c].name}</option>`).join('');el.value=i?state.evB:state.evA;el.onchange=()=>{state[i?'evB':'evA']=el.value;invalidate('strat')}});
+  $('#evOps').innerHTML=OPS.map(([k,l])=>`<button type="button" data-op="${k}" aria-pressed="${k===state.evOp}">${l}</button>`).join('');$('#evOps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.evOp=b.dataset.op;$$('#evOps button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderEvents()});
+  register('lezione-5',['track','strat'],renderC5)}
+
+/* =========================================================
+   LEZIONE 6 · probabilità
+   ========================================================= */
+const CONDS=[[1,'in pole'],[2,'in prima fila'],[3,'nei primi 3'],[5,'nei primi 5'],[10,'nei primi 10']];
+const EVS=[['win','vinca',1],['podium','salga sul podio',3],['points','vada a punti',10]];
+function renderC6(){const c=state.cond,ev=EVS.find(e=>e[0]===state.event),lim=ev[2],host=$('#c6grid'),w=W(host),narrow=isNarrow(),lw=narrow?58:84,cell=Math.max(9,Math.min(22,(w-lw-4)/22)),gw=lw+cell*22,H=D.season.length*cell+26,s=mkSvg(host,Math.min(w,gw+4),H);
+  let o='';o+=`<rect x="${lw}" y="0" width="${cell*c}" height="${D.season.length*cell}" fill="rgba(181,109,255,.14)" rx="3"/>`;
+  let a=0,b=0,cc=0,dd=0;
+  D.season.forEach((rc,ri)=>{const yy=ri*cell,list=[...rc.res].sort((p,q)=>p[0]-q[0]);o+=`<text class="lbl" x="${lw-6}" y="${yy+cell*.72}" text-anchor="end" style="font-size:${narrow?10:11}px">${GPNAME[rc.gp]||rc.gp}</text>`;
+    list.forEach(([g,p,n],ci)=>{const E=p!=null&&p<=lim,C=g<=c;if(C&&E)a++;else if(C)b++;else if(E)cc++;else dd++;const d=drv(n);o+=`<rect class="cell" x="${lw+ci*cell+1}" y="${yy+1}" width="${cell-2}" height="${cell-2}" rx="2" fill="${E?(C?'var(--best)':'#eef0f2'):(C?'#40354f':'#2a2f35')}" data-tip="<b>${GPNAME[rc.gp]}</b> · ${d.name}<br>partito ${g>22?'dalla pit lane':ord(g)}, ${p?'arrivato '+ord(p):'ritirato'}"/>`})});
+  [1,5,10,15,20].forEach(v=>o+=`<text class="lbl" x="${lw+(v-.5)*cell}" y="${H-8}" text-anchor="middle">${v}</text>`);s.innerHTML=o;
+  const N=a+b+cc+dd,pC=(a+b)/N,pE=(a+cc)/N,pCE=a/N,pEgC=a/(a+b),pEgNC=cc/(cc+dd),indep=Math.abs(pCE-pC*pE)<.005;
+  const cl=CONDS.find(x=>x[0]===c)[1];
+  $('#c6tab').innerHTML=`<thead><tr><th>Partenza</th><th class="c">${ev[1]==='vinca'?'Vince':ev[1]==='salga sul podio'?'Podio':'A punti'}</th><th class="c">No</th><th class="c">Totale</th></tr></thead><tbody><tr class="hl"><td>${cl}</td><td class="c">${a}</td><td class="c">${b}</td><td class="c">${a+b}</td></tr><tr><td>più indietro</td><td class="c">${cc}</td><td class="c">${dd}</td><td class="c">${cc+dd}</td></tr></tbody><tfoot><tr><td>Totale</td><td class="c">${a+cc}</td><td class="c">${b+dd}</td><td class="c">${N}</td></tr></tfoot>`;
+  $('#c6p').innerHTML=`<div class="stat"><span>P(E) marginale</span><b>${pc(pE)}</b></div><div class="stat"><span>P(C ∩ E) congiunta</span><b>${pc(pCE)}</b></div><div class="stat"><span>P(E | C)</span><b style="color:var(--best)">${pc(pEgC)}</b></div><div class="stat"><span>P(E | Cᶜ)</span><b>${pc(pEgNC)}</b></div>`;
+  $('#c6read').innerHTML=`Su ${a+b} partenze ${cl}, ${a} ${ev[0]==='win'?'sono diventate vittorie':ev[0]==='podium'?'sono finite sul podio':'sono finite a punti'}: P(E | C) = ${a} ÷ ${a+b} = <b>${pc(pEgC)}</b>. Senza sapere da dove parte, la probabilità è ${a+cc} ÷ ${N} = ${pc(pE)}.<br>Indipendenza? P(C) · P(E) = ${nf(pC,3)} · ${nf(pE,3)} = ${nf(pC*pE,4)}, mentre P(C ∩ E) = ${nf(pCE,4)}. <span class="verdict ${indep?'yes':'no'}">${indep?'Quasi indipendenti':'Non indipendenti'}</span> ${indep?'':'Sapere da dove parte cambia la probabilità.'}`}
+/* simulazione */
+let sim={laps:[],n:0,hit:0,pts:[[0,0]],last:null};
+function buildLaps(){const L=[];race(state.track).rows.forEach(r=>r.stints.forEach(([c,a,b])=>{for(let l=a;l<=b;l++)L.push([r.n,l,c])}));return L}
+function resetSim(){sim={laps:buildLaps(),n:0,hit:0,pts:[[0,0]],last:null};const L=lapsByComp(state.track);if(!L[state.simC])state.simC=ORDER.find(c=>L[c])||'S'}
+function draw(k){for(let i=0;i<k;i++){const l=sim.laps[Math.floor(Math.random()*sim.laps.length)];sim.n++;if(l[2]===state.simC)sim.hit++;sim.last=l;sim.pts.push([sim.n,sim.hit/sim.n])}if(sim.pts.length>1600){const keep=[sim.pts[0]];const step=Math.ceil(sim.pts.length/800);for(let i=1;i<sim.pts.length-1;i+=step)keep.push(sim.pts[i]);keep.push(sim.pts[sim.pts.length-1]);sim.pts=keep}renderSim()}
+function renderSim(){const L=lapsByComp(state.track),tot=sum(Object.values(L)),p=L[state.simC]/tot,host=$('#c6sim'),w=W(host),H=240,s=mkSvg(host,w,H),pl=44,pb=30,xMax=Math.max(10,sim.n),x=lin(0,xMax,pl,w-12),y=lin(0,1,H-pb,10);
+  let o='<g class="ax">';[0,.25,.5,.75,1].forEach(v=>o+=`<line x1="${pl}" x2="${w-12}" y1="${y(v)}" y2="${y(v)}"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end">${v*100}%</text>`);niceTicks(0,xMax,5).forEach(v=>o+=`<text x="${x(v)}" y="${H-10}" text-anchor="middle">${ni(v)}</text>`);o+='</g>';
+  o+=`<line x1="${pl}" x2="${w-12}" y1="${y(p)}" y2="${y(p)}" stroke="${COMP[state.simC].hex}" stroke-dasharray="6 5" stroke-width="1.5"/><text class="lbl" x="${w-14}" y="${y(p)-7}" text-anchor="end" style="fill:${COMP[state.simC].hex}">classica ${pc(p)}</text>`;
+  if(sim.n>0){o+=`<path d="${sim.pts.map((q,i)=>(i?'L':'M')+x(q[0]).toFixed(1)+' '+y(q[1]).toFixed(1)).join('')}" fill="none" stroke="var(--best)" stroke-width="2"/><circle cx="${x(sim.n)}" cy="${y(sim.hit/sim.n)}" r="5" fill="var(--best)"/>`}
+  s.innerHTML=o;
+  const f=sim.n?sim.hit/sim.n:0;$('#c6simstats').innerHTML=`<div class="stat"><span>Estrazioni</span><b>${ni(sim.n)}</b></div><div class="stat"><span>Frequenza relativa</span><b>${sim.n?pc(f):'—'}</b></div><div class="stat"><span>Probabilità classica</span><b>${pc(p)}</b><small style="display:block;color:var(--dim);font-size:12px">${ni(L[state.simC])} ÷ ${ni(tot)} giri</small></div><div class="stat"><span>Differenza</span><b>${sim.n?nf(Math.abs(f-p)*100,1)+' punti':'—'}</b></div>`;
+  $('#c6last').innerHTML=sim.last?`Ultimo giro pescato: giro ${sim.last[1]} di ${drv(sim.last[0]).name}, con gomme ${COMP[sim.last[2]].name}. Ogni estrazione è con reinserimento: il giro torna nell'urna.`:`A ${race(state.track).label} ci sono ${ni(tot)} giri nell'urna. Premi un pulsante per pescare.`;
+  simSync&&simSync()}
+let simSync;
+function initC6(){$('#condSeg').innerHTML=CONDS.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${v===state.cond}">${l}</button>`).join('');$('#evSeg').innerHTML=EVS.map(([k,l])=>`<button type="button" data-v="${k}" aria-pressed="${k===state.event}">${l}</button>`).join('');
+  $('#condSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.cond=+b.dataset.v;$$('#condSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));invalidate('prob')});
+  $('#evSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.event=b.dataset.v;$$('#evSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));invalidate('prob')});
+  simSync=tyreButtons($('#simPick'),()=>state.simC,{small:true,radio:true,disabled:c=>!lapsByComp(state.track)[c],onChange:c=>{state.simC=c;sim={...sim,n:0,hit:0,pts:[[0,0]],last:null};renderSim()}});
+  $$('[data-draw]').forEach(b=>b.onclick=()=>draw(+b.dataset.draw));$('#simReset').onclick=()=>{sim={...sim,n:0,hit:0,pts:[[0,0]],last:null};renderSim()};
+  resetSim();register('lezione-6',['track','prob','size'],()=>{renderC6();renderSim()})}
+
+/* =========================================================
+   NAVIGAZIONE, PROGRESSO, RESIZE
+   ========================================================= */
+function initNav(){const links=$$('.lessons a'),secs=$$('.ch');const nio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const id=e.target.id;links.forEach(a=>a.getAttribute('href')==='#'+id?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))}}),{rootMargin:'-40% 0px -55% 0px'});secs.forEach(s=>nio.observe(s));
+  const bar=$('#prog');let tk=false;addEventListener('scroll',()=>{if(tk)return;tk=true;requestAnimationFrame(()=>{const m=document.documentElement.scrollHeight-innerHeight;bar.style.transform=`scaleX(${m>0?scrollY/m:0})`;tk=false})},{passive:true});
+  let lw=innerWidth,rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(Math.abs(innerWidth-lw)>20){lw=innerWidth;invalidate('size')}},160)})}
+
+/* =========================================================
+   INTRO: semaforo + video da trascinare
+   ========================================================= */
+const vid=$('#vid'),hero=$('#inizio'),fx=$('#fx'),fctx=fx.getContext('2d'),root=document.documentElement,DUR=9.45,PIT=9.2;
+let target=0,pos=0,pit=false,raf=0,last=0,dragging=false,lx=0,ly=0,seekBusy=false,vReady=false;
+const clampT=v=>Math.max(0,Math.min(DUR,v));
+function sizeFx(){const d=Math.min(devicePixelRatio||1,1.5);fx.width=Math.round(innerWidth*d);fx.height=Math.round(innerHeight*d);fctx.setTransform(d,0,0,d,0,0)}
+const streaks=Array.from({length:28},(_,i)=>({y:((i*53)%97)/97,len:.04+((i*29)%60)/600,ph:((i*71)%100)/100}));
+function drawFx(speed){fctx.clearRect(0,0,innerWidth,innerHeight);const a=Math.min(1,Math.abs(speed)/2.5);if(a<.04)return;const dir=Math.sign(speed),Wd=innerWidth,Hd=innerHeight,t=performance.now()/1000;fctx.lineWidth=1.2;
+  streaks.forEach(s=>{const x=((s.ph+t*(1.2+s.len*4)*dir)%1+1)%1*Wd*1.3-Wd*.15,L=s.len*Wd*a*1.6;fctx.strokeStyle=`rgba(220,236,245,${.22*a})`;fctx.beginPath();fctx.moveTo(x,s.y*Hd);fctx.lineTo(x-dir*L,s.y*Hd);fctx.stroke()})}
+function seekTo(t){if(vid.readyState<1||seekBusy)return;if(Math.abs(vid.currentTime-t)<1/48)return;seekBusy=true;try{vid.currentTime=t}catch(e){seekBusy=false}}
+vid.addEventListener('seeked',()=>{seekBusy=false;if(Math.abs(vid.currentTime-pos)>1/48)seekTo(pos)});
+const sectors=$$('.sector');
+function tick(now){const dt=last?Math.min(.05,(now-last)/1000):1/60;last=now;const d=target-pos,prev=pos;pos=Math.abs(d)<.002?target:pos+d*(1-Math.exp(-9*dt));seekTo(pos);drawFx((pos-prev)/dt);
+  sectors.forEach((b,i)=>{const t0=+b.dataset.t,t1=sectors[i+1]?+sectors[i+1].dataset.t:DUR+.01,p=i===3?(pos>=PIT?1:0):Math.max(0,Math.min(1,(pos-t0)/(t1-t0)));b.style.setProperty('--p',p);b.classList.toggle('done',p>=1)});
+  setPit(pos>=PIT);if(Math.abs(target-pos)>.0015||seekBusy)raf=requestAnimationFrame(tick);else{raf=0;last=0;drawFx(0)}}
+const kick=()=>{if(!raf){last=0;raf=requestAnimationFrame(tick)}};
+function setPit(p){if(p===pit)return;pit=p;document.body.classList.toggle('pit',p);root.classList.toggle('locked',!p);if(p)hero.setAttribute('aria-label','Introduzione completata')}
+function goPit(){target=DUR;kick()}
+function nudge(dt){if(pit&&dt>0)return;target=clampT(target+dt);kick()}
+hero.addEventListener('wheel',e=>{if(pit)return;e.preventDefault();const dlt=Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX;nudge(Math.max(-1,Math.min(1,dlt*.0085)))},{passive:false});
+hero.addEventListener('pointerdown',e=>{if(e.target.closest('button,a'))return;if(pit&&scrollY>4)return;dragging=true;lx=e.clientX;ly=e.clientY;hero.style.cursor='grabbing'});
+addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;const m=Math.abs(dx)>Math.abs(dy)?dx:-dy;if(pit){if(m<0&&scrollY<4){target=clampT(target+m/innerWidth*DUR*1.6);kick()}return}target=clampT(target+m/Math.min(innerWidth,900)*DUR*1.4);kick()},{passive:true});
+const endDrag=()=>{dragging=false;hero.style.cursor=''};addEventListener('pointerup',endDrag);addEventListener('pointercancel',endDrag);
+addEventListener('keydown',e=>{if(pit)return;const f=['ArrowRight','ArrowDown','PageDown',' '].includes(e.key),bk=['ArrowLeft','ArrowUp','PageUp'].includes(e.key);if(e.key==='End'){e.preventDefault();goPit();return}if(!f&&!bk)return;e.preventDefault();nudge(f?.7:-.7)});
+sectors.forEach(b=>b.addEventListener('click',()=>{target=+b.dataset.t;kick()}));
+$('#skipIntro').onclick=goPit;
+$$('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const id=a.getAttribute('href');if(id==='#inizio'||pit)return;const el=$(id);if(!el)return;e.preventDefault();target=pos=DUR;setPit(true);seekTo(DUR);requestAnimationFrame(()=>el.scrollIntoView({behavior:reduced?'auto':'smooth'}))}));
+addEventListener('resize',sizeFx);sizeFx();
+if(matchMedia('(pointer:coarse)').matches)$('.scrub-hint p').textContent='Trascina con il dito, in su o di lato: porti tu la macchina fino ai box. Lì comincia l\'analisi.';
+
+if('scrollRestoration' in history)history.scrollRestoration='manual';scrollTo(0,0);
+/* semaforo di caricamento */
+const pre=$('#pre'),pods=$$('.pod',pre),preMsg=$('#preMsg'),prePct=$('#prePct'),preBar=$('#preBar');
+let lit=0,progress=0,loaded=false,fontsOk=false,lastLit=performance.now(),released=false;
+const t0=performance.now();
+let dl=0;
+function videoProgress(){if(vid.readyState>=4)return 1;if(dl>0&&dl<1)return dl*.95;try{if(vid.duration&&vid.buffered.length)return Math.min(1,vid.buffered.end(vid.buffered.length-1)/vid.duration)}catch(e){}return vReady?.6:0}
+function preTick(now){const vp=videoProgress(),tp=Math.min(1,(now-t0)/1400),real=Math.min(1,vp*.85+(fontsOk?.15:0));progress=Math.max(progress,Math.min(real,tp+.08),Math.min(tp,real+.2));if(loaded)progress=Math.max(progress,tp);
+  const want=Math.min(5,Math.floor(progress*5+1e-6));if(lit<want&&now-lastLit>(reduced?0:230)){pods[lit].classList.add('on');lit++;lastLit=now}
+  const shown=Math.round(Math.min(progress,lit/5)*100);prePct.textContent=shown+'%';preBar.style.transform=`scaleX(${shown/100})`;
+  preMsg.textContent=lit<5?(vp<1?'Carico il video':'Preparo i grafici'):'Tutto pronto';
+  if(lit===5&&(loaded||now-t0>7000)&&!released){released=true;const hold=reduced?50:350+Math.random()*450;setTimeout(lightsOut,hold);return}
+  requestAnimationFrame(preTick)}
+function lightsOut(){pods.forEach(p=>p.classList.remove('on'));pre.classList.add('go');preMsg.textContent='Via!';prePct.textContent='';setTimeout(()=>{pre.classList.add('out');setTimeout(()=>pre.classList.add('gone'),850)},reduced?0:420);if(reduced)goPit()}
+vid.addEventListener('loadeddata',()=>{vReady=true;try{vid.pause();vid.currentTime=0}catch(e){}});
+vid.addEventListener('canplaythrough',()=>{vReady=true;loaded=true},{once:true});
+vid.addEventListener('error',()=>{loaded=true;$('.scrub-hint p').textContent='Il video non si è caricato: usa “Salta l\'intro” per andare all\'analisi.'});
+setTimeout(()=>{loaded=true},6000);
+if(vid.readyState>=2)vReady=true;if(vid.readyState>=4)loaded=true;
+(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{fontsOk=true});
+requestAnimationFrame(preTick);
+/* il video si scarica come blob: così si può trascinare avanti e indietro anche su server senza richieste parziali */
+(async()=>{const url='video_main.mp4';if(location.protocol==='file:'){vid.src=url;vid.load();return}
+  try{const r=await fetch(url);if(!r.ok)throw new Error(r.status);const total=+r.headers.get('content-length')||0;let blob;
+    if(r.body&&total){const rd=r.body.getReader(),parts=[];let got=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;dl=got/total}blob=new Blob(parts,{type:'video/mp4'})}else blob=await r.blob();
+    dl=1;vid.src=URL.createObjectURL(blob)}catch(e){vid.src=url}
+  vid.load()})();
+
+/* =========================================================
+   AVVIO
+   ========================================================= */
+renderPrimer();buildTrackSegs();initC1();initC2();initC3();initC4();initC5();initC6();initNav();
+chapters.forEach(c=>io.observe(c.el));
+/* dopo il caricamento disegna tutto una volta, così le altezze non cambiano mentre si scorre */
+const idle=window.requestIdleCallback||(f=>setTimeout(f,400));idle(()=>chapters.forEach(c=>{if(c.dirty){c.dirty=false;try{c.fn()}catch(e){console.error(e)}}}),{timeout:2500});
+})();
+</script>
+</body>
+</html>
